@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vocabulary Sets – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/vocab-sets.css">
+</head>
+<body data-page="vocab-sets" class="has-ground">
+
+  <header class="header" id="siteHeader"></header>
+
+  <div class="dash">
+    <aside class="side" id="siteSidebar"></aside>
+
+    <main class="main vs-main">
+      <section class="hello">
+        <div class="hello__text">
+          <h1 class="hello__title">
+            Vocabulary Sets
+            <svg class="hello__spark" viewBox="0 0 70 70" aria-hidden="true">
+              <path d="M14 22 L22 4 M30 34 L50 20 M38 58 L66 56" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </h1>
+          <p class="hello__sub">Choose a set and start learning! <img src="assets/icon-heart.png" alt="" class="hello__heart"></p>
+        </div>
+      </section>
+
+      <!-- Search + create -->
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+          <input type="search" id="searchInput" placeholder="Search for a vocabulary set..." autocomplete="off">
+        </label>
+        <div class="create-wrap">
+          <button type="button" class="btn-create" id="createBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Create Set
+          </button>
+          <svg class="create-spark" viewBox="0 0 70 70" aria-hidden="true">
+            <path d="M10 6 L14 26 M30 12 L26 32 M50 26 L36 38" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="vs-body">
+        <!-- Categories -->
+        <aside class="cats">
+          <h2 class="cats__title">Categories</h2>
+          <ul class="cats__list" id="catList"></ul>
+          <button type="button" class="cat-add" id="addCatBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            New category
+          </button>
+        </aside>
+
+        <!-- Sets -->
+        <section>
+          <ul class="vs-grid" id="setGrid"></ul>
+          <div class="empty" id="emptyState" hidden>
+            <img src="assets/capy-sleep.png" alt="">
+            <p class="empty__title">No sets here yet</p>
+            <p class="empty__text">Try another keyword or create a new set!</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create / edit dialog -->
+  <dialog class="modal" id="setModal">
+    <form method="dialog" class="modal__box" id="setForm">
+      <h2 class="modal__title" id="modalTitle">Create a new set</h2>
+
+      <label class="modal__label" for="setName">Set name</label>
+      <input class="modal__input" id="setName" name="name" maxlength="60" placeholder="e.g. IELTS Band 7" required>
+
+      <label class="modal__label" for="setCat">Category</label>
+      <select class="modal__input" id="setCat" name="category"></select>
+
+      <span class="modal__label">Icon</span>
+      <div class="icon-pick" id="iconPick"></div>
+
+      <div class="modal__actions">
+        <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn-save" id="saveBtn">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Category dialog: create / rename / delete -->
+  <dialog class="modal" id="catModal">
+    <form method="dialog" class="modal__box" id="catForm">
+      <h2 class="modal__title" id="catModalTitle">New category</h2>
+      <label class="modal__label" for="catName">Category name</label>
+      <input class="modal__input" id="catName" maxlength="30" placeholder="e.g. Movies" required>
+      <div class="modal__actions">
+        <button type="button" class="btn-danger" id="catDeleteBtn" hidden>Delete</button>
+        <span class="modal__spacer"></span>
+        <button type="button" class="btn-ghost" id="catCancelBtn">Cancel</button>
+        <button type="submit" class="btn-save" id="catSaveBtn">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ground decoration -->
+  <div class="ground" aria-hidden="true">
+    <svg class="ground__hill" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 70 Q360 20 720 55 T1440 50 V120 H0 Z" fill="#D9DDB8"/>
+    </svg>
+    <svg class="grass grass--1" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--2" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--3" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="bush bush--right" viewBox="0 0 240 160">
+      <path d="M240 160 V40 Q220 0 170 18 Q130 -6 100 40 Q50 40 40 90 Q0 100 0 160 Z" fill="#B3BC86" stroke="#5A3221" stroke-width="4"/>
+      <g class="flower" transform="translate(190 70)"><circle r="9" cx="0" cy="-11" fill="#fff"/><circle r="9" cx="10" cy="-3" fill="#fff"/><circle r="9" cx="6" cy="9" fill="#fff"/><circle r="9" cx="-6" cy="9" fill="#fff"/><circle r="9" cx="-10" cy="-3" fill="#fff"/><circle r="6" fill="#F5B84C"/></g>
+      <g class="flower" transform="translate(120 112) scale(.85)"><circle r="9" cx="0" cy="-11" fill="#fff"/><circle r="9" cx="10" cy="-3" fill="#fff"/><circle r="9" cx="6" cy="9" fill="#fff"/><circle r="9" cx="-6" cy="9" fill="#fff"/><circle r="9" cx="-10" cy="-3" fill="#fff"/><circle r="6" fill="#F5B84C"/></g>
+    </svg>
+  </div>
+
+  <script src="js/header.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/vocab-sets.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body data-page="dashboard">
+
+  <header class="header" id="siteHeader"></header>
+
+  <div class="dash">
+    <!-- ===== Sidebar ===== -->
+    <aside class="side" id="siteSidebar"></aside>
+
+    <!-- ===== Main ===== -->
+    <main class="main">
+      <section class="hello">
+        <div class="hello__text">
+          <h1 class="hello__title">
+            <span id="greeting">Good afternoon!</span>
+            <svg class="hello__spark" viewBox="0 0 70 70" aria-hidden="true">
+              <path d="M14 22 L22 4 M30 34 L50 20 M38 58 L66 56" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </h1>
+          <p class="hello__sub">Keep going, you’re doing great! <img src="assets/icon-heart.png" alt="" class="hello__heart"></p>
+        </div>
+      </section>
+
+      <div class="cards">
+        <!-- Study streak -->
+        <section class="card">
+          <h2 class="card__label">
+            <svg viewBox="0 0 32 32" fill="none" stroke="#5A3221" stroke-width="2" stroke-linejoin="round">
+              <rect x="4" y="6" width="24" height="22" rx="4" fill="#FFFDF8"/>
+              <path d="M4 10a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v3H4z" fill="#E9A57A"/>
+              <path d="M10 3v6M22 3v6" stroke-linecap="round"/>
+              <path d="M12 19.5c0-1.8 2-2.6 4-1 2-1.6 4-.8 4 1 0 2-4 4.5-4 4.5s-4-2.5-4-4.5z" fill="#F7C96B" stroke="none"/>
+            </svg>
+            Your study streak
+          </h2>
+
+          <div class="streak">
+            <div class="streak__item">
+              <img src="assets/icon-fire.png" alt="" class="streak__icon">
+              <div>
+                <p class="streak__num"><span id="curStreak">0</span> days</p>
+                <p class="streak__label">Current streak</p>
+              </div>
+            </div>
+            <span class="streak__divider"></span>
+            <div class="streak__item">
+              <img src="assets/icon-star.png" alt="" class="streak__icon">
+              <div>
+                <p class="streak__num"><span id="bestStreak">0</span> days</p>
+                <p class="streak__label">Longest streak</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="month">
+            <button type="button" class="month__btn" id="prevMonth" aria-label="Tháng trước">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <span class="month__name" id="monthName">Nov 2026</span>
+            <button type="button" class="month__btn" id="nextMonth" aria-label="Tháng sau">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div class="heat">
+            <div class="heat__cal">
+              <div class="heat__days">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="heat__grid" id="heatGrid"></div>
+            </div>
+            <ul class="legend">
+              <svg class="legend__spark" viewBox="0 0 70 70" aria-hidden="true">
+                <path d="M10 6 L14 26 M30 12 L26 32 M50 26 L36 38" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+              </svg>
+              <li><span class="lv lv3"></span>3+ sessions</li>
+              <li><span class="lv lv2"></span>2 sessions</li>
+              <li><span class="lv lv1"></span>1 session</li>
+              <li><span class="lv lv0"></span>No study</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Vocabulary progress -->
+        <section class="card">
+          <h2 class="card__label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#5A3221" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg>
+            Vocabulary progress
+          </h2>
+          <ul class="sets" id="setList"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/header.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+/* ==========================================================
+   CapyLearn – menu bên trái dùng chung (Dashboard, Vocabulary Sets, ...)
+   Cách dùng:  <aside class="side" id="siteSidebar"></aside>
+               <script src="js/sidebar.js"></script>
+   Mục được tô xanh lấy theo <body data-page="...">
+
+   Sticker capybara góc dưới tự đổi theo tình trạng học (CapyData.getMood):
+     - giận    : lâu không học / có bộ đến hạn ôn mà chưa ôn
+     - bấm máy : còn từ chưa học
+     - ngủ     : đã học xong hết
+   ========================================================== */
+(function () {
+  const el = document.getElementById('siteSidebar');
+  if (!el) return;
+  const page = document.body.dataset.page || '';
+
+  const icons = {
+    home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/>',
+    book: '<path d="M12 6.5C9.5 4.8 6 4.5 3 5.2v13.3c3-.7 6.5-.4 9 1.3 2.5-1.7 6-2 9-1.3V5.2c-3-.7-6.5-.4-9 1.3z"/><path d="M12 6.5v13.3"/>',
+    layers: '<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/>',
+    chart: '<rect x="3" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="8" width="4" height="12" rx="1.2"/><rect x="17" y="4" width="4" height="16" rx="1.2"/>',
+    bookmark: '<path d="M6 3.5h12v17l-6-4.5-6 4.5z"/>',
+  };
+
+  const links = [
+    { id: 'dashboard',  label: 'Dashboard',       href: 'dashboard.html',  icon: 'home' },
+    { id: 'vocab-sets', label: 'Vocabulary Sets', href: 'vocab-sets.html', icon: 'book' },
+    { id: 'practice',   label: 'Practice',        href: 'practice.html',   icon: 'layers' },
+    { id: 'progress',   label: 'Progress',        href: 'progress.html',   icon: 'chart' },
+    { id: 'saved',      label: 'Saved',           href: '#',               icon: 'bookmark' },
+  ];
+
+  el.innerHTML = `
+    <nav class="side__nav">
+      ${links.map((l) => `
+        <a href="${l.href}" class="side__link${l.id === page ? ' is-active' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[l.icon]}</svg>
+          ${l.label}
+        </a>`).join('')}
+    </nav>
+    <a class="sticker" id="sideSticker" hidden></a>`;
+
+  // Trên điện thoại menu là hàng ngang: cuộn tới mục đang mở
+  const nav = el.querySelector('.side__nav');
+  const active = el.querySelector('.side__link.is-active');
+  if (active && nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  }
+
+  // ---------- Sticker theo tâm trạng ----------
+  const tr = (k, v) => (window.t ? window.t(k, v) : k.replace(/\{(\w+)\}/g, (m, x) => v[x]));
+
+  function renderSticker() {
+    if (typeof CapyData === 'undefined') return; // trang không nạp js/data.js
+    const mood = CapyData.getMood();
+    const MOODS = {
+      angry: {
+        img: 'sticker-angry',
+        href: 'practice.html',
+        text: mood.reason === 'away'
+          ? tr('Hmph! You haven’t studied for {n} days.', { n: mood.n })
+          : tr(mood.n === 1 ? 'Hmph! {n} set is waiting for review.' : 'Hmph! {n} sets are waiting for review.', { n: mood.n }),
+      },
+      studying: {
+        img: 'sticker-studying',
+        href: 'vocab-sets.html',
+        text: tr('Still {n} words to learn. Keep going!', { n: CapyData.fmtNum(mood.n) }),
+      },
+      done: {
+        img: 'sticker-done',
+        href: 'progress.html',
+        text: tr('All done! Time for a nap 💤'),
+      },
+    };
+    const m = MOODS[mood.state];
+    const box = document.getElementById('sideSticker');
+    box.href = m.href;
+    box.className = `sticker sticker--${mood.state}`;
+    box.innerHTML = `
+      <span class="sticker__bubble">${m.text}</span>
+      <img src="assets/${m.img}.png" alt="" class="sticker__img">`;
+    box.hidden = false;
+  }
+
+  // chờ js/data.js nạp xong (nó nằm sau file này trong trang)
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderSticker);
+  else renderSticker();
+
+  window.CapySidebar = { refresh: renderSticker };
+})();

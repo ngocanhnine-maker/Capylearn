@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/practice.css">
+</head>
+<body data-page="practice" class="has-ground">
+
+  <header class="header" id="siteHeader"></header>
+
+  <div class="dash">
+    <aside class="side" id="siteSidebar"></aside>
+
+    <main class="main pr-main">
+      <section class="hello">
+        <div class="hello__text">
+          <h1 class="hello__title">
+            Practice
+            <svg class="hello__spark" viewBox="0 0 70 70" aria-hidden="true">
+              <path d="M14 22 L22 4 M30 34 L50 20 M38 58 L66 56" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </h1>
+          <p class="hello__sub">Review at the right time, remember for longer! <img src="assets/icon-heart.png" alt="" class="hello__heart"></p>
+        </div>
+      </section>
+
+      <div class="cards pr-cards">
+        <!-- ===== Review ===== -->
+        <section class="card">
+          <h2 class="card__label card__label--big">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>
+            Review (Spaced Repetition)
+          </h2>
+
+          <div class="sr-info">
+            <img src="assets/icon-calendar-star.png" alt="" class="sr-info__icon">
+            <p>Review your words based on spaced repetition to move them to long-term memory.</p>
+            <button type="button" class="sr-info__btn" id="infoBtn" aria-label="Spaced repetition là gì?" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>
+            </button>
+            <div class="sr-pop" id="infoPop" hidden>
+              <p class="sr-pop__title">How does it work? 🐾</p>
+              <p data-i18n="sr_how">Each word comes back right before you’d forget it: after <b>1</b>, <b>3</b>, <b>7</b>, <b>14</b> and <b>30</b> days. Remember it → the gap gets longer. Forget it → it starts again.</p>
+            </div>
+          </div>
+
+          <h3 class="due-title">
+            Sets due for review today
+            <svg viewBox="0 0 70 70" aria-hidden="true"><path d="M10 6 L18 24 M30 24 L50 16 M30 44 L52 46" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+          </h3>
+
+          <ul class="due" id="dueList"></ul>
+          <div class="due-empty" id="dueEmpty" hidden>All caught up for today! 🎉</div>
+
+          <div class="review-wrap">
+            <button type="button" class="btn-review" id="startReview">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+              <span id="reviewLabel">Start Review (0 sets)</span>
+            </button>
+            <svg class="review-spark" viewBox="0 0 70 70" aria-hidden="true">
+              <path d="M10 6 L18 24 M30 24 L50 16 M30 44 L52 46" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </section>
+
+        <!-- ===== Learn new ===== -->
+        <section class="card">
+          <h2 class="card__label card__label--big">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
+            Learn New Set
+          </h2>
+          <p class="learn-intro">Choose a vocabulary set to start learning.</p>
+          <ul class="learn" id="learnList"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Ground decoration -->
+  <div class="ground" aria-hidden="true">
+    <svg class="ground__hill" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 70 Q360 20 720 55 T1440 50 V120 H0 Z" fill="#D9DDB8"/>
+    </svg>
+    <svg class="grass grass--1" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--2" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--3" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="bush bush--right" viewBox="0 0 240 160">
+      <path d="M240 160 V40 Q220 0 170 18 Q130 -6 100 40 Q50 40 40 90 Q0 100 0 160 Z" fill="#B3BC86" stroke="#5A3221" stroke-width="4"/>
+      <g class="flower" transform="translate(190 70)"><circle r="9" cx="0" cy="-11" fill="#fff"/><circle r="9" cx="10" cy="-3" fill="#fff"/><circle r="9" cx="6" cy="9" fill="#fff"/><circle r="9" cx="-6" cy="9" fill="#fff"/><circle r="9" cx="-10" cy="-3" fill="#fff"/><circle r="6" fill="#F5B84C"/></g>
+      <g class="flower" transform="translate(120 112) scale(.85)"><circle r="9" cx="0" cy="-11" fill="#fff"/><circle r="9" cx="10" cy="-3" fill="#fff"/><circle r="9" cx="6" cy="9" fill="#fff"/><circle r="9" cx="-6" cy="9" fill="#fff"/><circle r="9" cx="-10" cy="-3" fill="#fff"/><circle r="6" fill="#F5B84C"/></g>
+    </svg>
+  </div>
+
+  <script src="js/header.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/practice.js"></script>
+</body>
+</html>

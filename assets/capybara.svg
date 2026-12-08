@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="headClip">
+      <ellipse cx="250" cy="175" rx="120" ry="100" transform="rotate(-10 250 175)"/>
+    </clipPath>
+    <clipPath id="bodyClip">
+      <ellipse cx="268" cy="308" rx="102" ry="92"/>
+    </clipPath>
+  </defs>
+
+  <!-- heart doodle line -->
+  <path d="M-10 392 C30 384 60 392 86 380 C68 364 64 342 78 336 C90 331 97 340 98 349 C101 339 111 333 120 339 C132 350 114 370 92 382 C112 384 124 372 136 356"
+        stroke="#5A3221" stroke-width="4"/>
+
+  <!-- sparkles -->
+  <g stroke="#5A3221" stroke-width="4" fill="#F7C96B">
+    <path d="M70 40 Q74 64 96 68 Q74 72 70 96 Q66 72 44 68 Q66 64 70 40 Z"/>
+    <path d="M118 88 Q123 118 150 123 Q123 128 118 158 Q113 128 86 123 Q113 118 118 88 Z"/>
+  </g>
+  <g stroke="#5A3221" stroke-width="3.5">
+    <path d="M168 52 v18 M159 61 h18"/>
+    <path d="M24 108 v18 M15 117 h18"/>
+    <circle cx="170" cy="130" r="4"/>
+    <circle cx="30" cy="68" r="2.5" fill="#5A3221"/>
+  </g>
+
+  <!-- ear -->
+  <ellipse cx="172" cy="96" rx="30" ry="26" fill="#C9926A" stroke="#5A3221" stroke-width="5"/>
+  <ellipse cx="174" cy="100" rx="14" ry="11" fill="#A0694B"/>
+
+  <!-- body -->
+  <ellipse cx="268" cy="308" rx="102" ry="92" fill="#C9926A" stroke="#5A3221" stroke-width="5"/>
+  <g clip-path="url(#bodyClip)">
+    <ellipse cx="220" cy="330" rx="62" ry="70" fill="#F2CBA8"/>
+    <ellipse cx="318" cy="388" rx="70" ry="36" fill="#A0694B"/>
+  </g>
+  <ellipse cx="268" cy="308" rx="102" ry="92" stroke="#5A3221" stroke-width="5"/>
+  <path d="M352 262 Q364 290 358 322" stroke="#A0694B" stroke-width="4" stroke-dasharray="10 10"/>
+
+  <!-- head -->
+  <ellipse cx="250" cy="175" rx="120" ry="100" transform="rotate(-10 250 175)" fill="#C9926A"/>
+  <g clip-path="url(#headClip)">
+    <ellipse cx="340" cy="160" rx="66" ry="74" fill="#A0694B"/>
+  </g>
+  <ellipse cx="250" cy="175" rx="120" ry="100" transform="rotate(-10 250 175)" stroke="#5A3221" stroke-width="5"/>
+  <!-- fur dashes -->
+  <path d="M190 105 Q240 80 300 92" stroke="#A0694B" stroke-width="5" stroke-dasharray="14 12"/>
+  <path d="M200 125 Q230 112 262 112" stroke="#A0694B" stroke-width="4" stroke-dasharray="10 12"/>
+
+  <!-- face -->
+  <ellipse cx="282" cy="152" rx="8" ry="11" fill="#5A3221"/>
+  <circle cx="284.5" cy="147.5" r="2.6" fill="#fff"/>
+  <ellipse cx="258" cy="198" rx="14" ry="10" fill="#F4A9A0" opacity=".85"/>
+  <path d="M332 132 q7 -8 14 -2" stroke="#5A3221" stroke-width="4"/>
+  <path d="M318 178 q9 13 18 0 q9 13 18 0" stroke="#5A3221" stroke-width="4.5"/>
+  <path d="M352 150 q6 10 2 22" stroke="#5A3221" stroke-width="4"/>
+
+  <!-- pencil + paws -->
+  <g transform="translate(250 196) rotate(35)">
+    <rect x="-21" y="-4" width="42" height="28" rx="10" fill="#7FBFB5" stroke="#5A3221" stroke-width="5"/>
+    <rect x="-21" y="22" width="42" height="130" fill="#F2A9C0" stroke="#5A3221" stroke-width="5"/>
+    <path d="M-7 26 V148 M7 26 V148" stroke="#5A3221" stroke-width="3.5"/>
+    <path d="M-21 152 L21 152 L0 200 Z" fill="#FBE7C6" stroke="#5A3221" stroke-width="5"/>
+    <path d="M-7 184 L7 184 L0 200 Z" fill="#5A3221" stroke="#5A3221" stroke-width="3"/>
+    <ellipse cx="-20" cy="62" rx="20" ry="15" fill="#C9926A" stroke="#5A3221" stroke-width="5"/>
+    <ellipse cx="22" cy="104" rx="20" ry="15" fill="#C9926A" stroke="#5A3221" stroke-width="5"/>
+  </g>
+</svg>
