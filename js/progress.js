@@ -42,8 +42,10 @@
     let left = x + 14, top = y - r.height - 12;
     if (left + r.width > innerWidth - 8) left = x - r.width - 14;
     if (top < 8) top = y + 16;
-    tip.style.left = left + 'px';
-    tip.style.top = top + 'px';
+    // web đang thu nhỏ bằng CSS zoom → đổi tọa độ màn hình sang px của trang
+    const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    tip.style.left = left / z + 'px';
+    tip.style.top = top / z + 'px';
   }
   const hideTip = () => { tip.hidden = true; };
 

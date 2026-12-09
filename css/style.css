@@ -35,13 +35,15 @@
 *::before,
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+/* Cỡ toàn web: 1 = 100%. Giảm số này để cả web nhỏ lại (ảnh, chữ, khoảng cách đều co theo). */
+:root { --ui-zoom: .9; }
+html { scroll-behavior: smooth; zoom: var(--ui-zoom); }
 
 body {
   font-family: var(--font-body);
   color: var(--brown);
   background: var(--bg);
-  min-height: 100vh;
+  min-height: calc(100vh / var(--ui-zoom, 1));
   overflow-x: hidden;
 }
 
@@ -314,7 +316,7 @@ img, svg { display: block; }
 /* ===================== Hero ===================== */
 .hero {
   position: relative;
-  min-height: calc(100vh - 96px);
+  min-height: calc(100vh / var(--ui-zoom, 1) - 96px);
   display: flex;
   flex-direction: column;
   padding-bottom: 150px;
@@ -382,6 +384,7 @@ img, svg { display: block; }
   margin-top: 1.4rem;
   letter-spacing: 1.5px;
 }
+@media (min-width: 1000px) { .hero__tagline { white-space: nowrap; } }
 
 .hero__cta-wrap {
   position: relative;
@@ -548,7 +551,7 @@ body { transition: background-color .3s, color .3s; }
 .bush > path { fill: var(--bush); }
 
 /* ===================== Shared: ground pages + toast ===================== */
-.has-ground { position: relative; min-height: 100vh; }
+.has-ground { position: relative; min-height: calc(100vh / var(--ui-zoom, 1)); }
 .has-ground .dash { position: relative; z-index: 1; }
 .has-ground .ground { z-index: 0; }
 

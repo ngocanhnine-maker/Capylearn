@@ -11,7 +11,7 @@
 .dash {
   display: grid;
   grid-template-columns: 300px 1fr;
-  min-height: calc(100vh - 96px);
+  min-height: calc(100vh / var(--ui-zoom, 1) - 96px);
 }
 
 /* ---------- Sidebar ---------- */
@@ -19,7 +19,7 @@
   min-width: 0;
   position: sticky;
   top: 96px;
-  height: calc(100vh - 96px);
+  height: calc(100vh / var(--ui-zoom, 1) - 96px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;

@@ -1,7 +1,7 @@
 /* ===================== CapyLearn – Login ===================== */
 .auth-page {
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--ui-zoom, 1));
   overflow-x: hidden;
   padding-bottom: 80px;
 }
