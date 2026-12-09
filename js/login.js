@@ -98,3 +98,6 @@ document.getElementById('forgotLink').addEventListener('click', (e) => {
 
 // Link xác nhận email hết hạn / lỗi → báo dưới form
 if (cloud && cloud.linkError) errorEl.textContent = cloud.errorText(cloud.linkError);
+
+// Tài khoản bị khóa (cloud.js chuyển về đây)
+if (location.hash === '#locked') errorEl.textContent = t('This account has been locked. Please contact the admin.');

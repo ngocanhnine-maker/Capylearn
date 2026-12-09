@@ -21,6 +21,7 @@ const CapyNotifs = (function () {
   const ICONS = {
     chart: '<rect x="4" y="12" width="3.6" height="8" rx="1.4"/><rect x="10.2" y="6" width="3.6" height="14" rx="1.4"/><rect x="16.4" y="9" width="3.6" height="11" rx="1.4"/>',
     share: '<circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/>',
+    megaphone: '<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/>',
     spark: '<path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5z"/><path d="M19 15.5c.3 1.6 1 2.3 2.5 2.5-1.6.3-2.3 1-2.5 2.5-.3-1.6-1-2.3-2.5-2.5 1.6-.3 2.3-1 2.5-2.5z"/>',
   };
   const TYPES = {
@@ -32,6 +33,7 @@ const CapyNotifs = (function () {
     done:      { img: 'assets/notif-star.png',   title: 'Set completed!',       body: (x) => t('You’ve finished the set {name}.', { name: x.name }), href: (x) => `set.html?id=${encodeURIComponent(x.setId)}` },
     week:      { icon: 'chart', title: 'Your weekly summary', body: (x) => t(x.last ? 'Last week you learned {n} new words!' : 'This week you learned {n} new words!', { n: CapyData.fmtNum(x.n) }), href: 'progress.html' },
     shared:    { icon: 'share', title: 'New shared set',      body: (x) => x.name ? t('“{name}” was just shared with you.', { name: x.name }) : t('A vocabulary set was just shared with you.'), href: 'saved.html' },
+    announce:  { icon: 'megaphone', title: (x) => x.title || t('Announcement'), body: (x) => x.body || '', href: null },
     update:    { icon: 'spark', title: 'What’s new',          body: (x) => t('CapyLearn just got new features!') + (x.text ? ' ' + t(x.text) : ''), href: null },
   };
 
@@ -120,6 +122,17 @@ const CapyNotifs = (function () {
     } else if (!have.has('week-' + dateKey(lastWeek))) {
       const n = sumWeek(lastWeek, 7);
       if (n > 0) out.push({ id: 'week-' + dateKey(lastWeek), type: 'week', n, last: true });
+    }
+
+    // Thông báo chung từ admin (cloud.js tải về); bỏ các thông báo admin đã xóa
+    let anns = null;
+    try { anns = JSON.parse(localStorage.getItem('capylearn_announcements')); } catch (e) { /* ignore */ }
+    if (Array.isArray(anns)) {
+      anns.forEach((a) => out.push({ id: 'ann-' + a.id, type: 'announce', title: a.title, body: a.body, at: Date.parse(a.created_at) || Date.now() }));
+      const live = new Set(anns.map((a) => 'ann-' + a.id));
+      const list = read();
+      const kept = list.filter((x) => x.type !== 'announce' || live.has(x.id) || Date.now() - x.at > 30 * DAY);
+      if (kept.length !== list.length) write(kept);
     }
 
     // Có gì mới
@@ -316,6 +329,7 @@ const CapyNotifs = (function () {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   document.addEventListener('capy:synced', () => { generate(); updateBadges(); render(); });
+  document.addEventListener('capy:announcements', () => { generate(); updateBadges(); render(); });
 
   return { open, close, toggle, add: addAll, unreadCount };
 })();

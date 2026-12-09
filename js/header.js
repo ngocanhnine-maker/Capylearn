@@ -18,6 +18,7 @@
 
   // Trang "cha" để quay về khi không có lịch sử trình duyệt
   const PARENT = {
+    about: 'index.html',
     login: 'index.html',
     signup: 'login.html',
     forgot: 'login.html',
@@ -29,12 +30,13 @@
     'create-set': 'saved.html',
     set: 'vocab-sets.html',
     account: 'dashboard.html',
+    admin: 'dashboard.html',
   };
 
   const links = [
     { id: 'home',     label: 'Home',     href: 'index.html' },
     { id: 'features', label: 'Features', href: 'index.html#features' },
-    { id: 'about',    label: 'About',    href: '#' },
+    { id: 'about',    label: 'About',    href: 'about.html' },
     { id: 'faqs',     label: 'FAQs',     href: '#' },
   ];
 

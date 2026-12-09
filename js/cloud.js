@@ -22,6 +22,8 @@ const CapyCloud = (function () {
   const META_KEY = 'capylearn_sync_meta'; // { khóa: thời điểm sửa (ms) }
   const UID_KEY = 'capylearn_uid';        // tài khoản đang dùng dữ liệu trên máy
   const LIB_KEY = 'capylearn_library';
+  const ROLE_KEY = 'capylearn_role';          // 'admin' | 'user'
+  const ANN_KEY = 'capylearn_announcements';  // thông báo chung từ admin
   // Trang đang làm dở (học, làm bài, soạn bộ từ) thì không tự tải lại
   const NO_RELOAD = ['learn', 'test', 'create-set', 'login', 'signup', 'forgot'];
 
@@ -164,6 +166,7 @@ const CapyCloud = (function () {
     SYNC_KEYS.forEach(del);
     del(META_KEY);
     del(UID_KEY);
+    del(ROLE_KEY);
     dirty.clear();
   }
 
@@ -195,14 +198,46 @@ const CapyCloud = (function () {
     put(UID_KEY, uid);
     const changed = await pull();
     applyUser(sess);
+    await touchProfile();
     return changed;
+  }
+
+  // Cập nhật hồ sơ trên máy chủ, lấy vai trò; tài khoản bị khóa thì đăng xuất
+  async function touchProfile() {
+    let name = '';
+    try { name = (JSON.parse(store.getItem('capylearn_user')) || {}).name || ''; } catch (e) { /* ignore */ }
+    const { data, error } = await client.rpc('touch_profile', { p_name: name });
+    if (error || !data) return; // chưa chạy supabase/admin.sql
+    if (data.banned) {
+      try { await client.auth.signOut(); } catch (e) { /* ignore */ }
+      clearLocal();
+      del('capylearn_user');
+      uid = null;
+      if (!/login\.html$/.test(location.pathname)) location.replace('login.html#locked');
+      const err = new Error('User is banned');
+      err.code = 'user_banned';
+      throw err;
+    }
+    put(ROLE_KEY, data.role || 'user');
+  }
+
+  async function loadAnnouncements() {
+    if (!client) return;
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    const { data, error } = await client.from('announcements')
+      .select('id,title,body,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(20);
+    if (error) return;
+    const json = JSON.stringify(data || []);
+    if (json === store.getItem(ANN_KEY)) return;
+    put(ANN_KEY, json);
+    document.dispatchEvent(new CustomEvent('capy:announcements'));
   }
 
   // ---------- Khởi động mỗi trang ----------
   async function start() {
     const c = await ready;
     if (!c) return;
-    const [libChanged, sess] = await Promise.all([loadLibrary(), session()]);
+    const [libChanged, sess] = await Promise.all([loadLibrary(), session(), loadAnnouncements()]);
     let changed = libChanged;
     if (sess) changed = (await attach(sess)) || changed;
     if (!changed) return;
@@ -305,6 +340,7 @@ const CapyCloud = (function () {
     if (/invalid_credentials|Invalid login credentials/i.test(code)) return t('Wrong email or password.');
     if (/email_not_confirmed|Email not confirmed/i.test(code)) return t('Please confirm your email first (check your inbox).');
     if (/user_already_exists|already registered/i.test(code)) return t('This email is already registered. Try logging in.');
+    if (/user_banned|banned/i.test(code)) return t('This account has been locked. Please contact the admin.');
     if (/same_password/i.test(code)) return t('Your new password must be different from the old one.');
     if (/otp_expired|expired|invalid.*(link|token)/i.test(code)) return t('This link has expired. Please request a new one.');
     if (/weak_password/i.test(code)) return t('Password is too weak. Try a longer one.');
@@ -331,5 +367,8 @@ const CapyCloud = (function () {
     signOut,
     flush,
     isSignedIn: () => !!uid,
+    isAdmin: () => store.getItem(ROLE_KEY) === 'admin',
+    client: () => ready,
+    userId: () => uid,
   };
 })();

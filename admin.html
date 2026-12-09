@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/cloud.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/progress.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/notifs.css">
+</head>
+<body data-page="admin">
+
+  <header class="header" id="siteHeader"></header>
+
+  <div class="dash">
+    <aside class="side" id="siteSidebar"></aside>
+
+    <main class="main pg-main ad-main">
+      <section class="pg-top">
+        <div class="pg-top__left">
+          <h1 class="hello__title">
+            Admin
+            <svg class="hello__spark" viewBox="0 0 70 70" aria-hidden="true">
+              <path d="M14 22 L22 4 M30 34 L50 20 M38 58 L66 56" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </h1>
+          <p class="hello__sub">Manage the library, learners and announcements <img src="assets/icon-heart.png" alt="" class="hello__heart"></p>
+        </div>
+      </section>
+
+      <!-- Chưa đăng nhập / không phải admin / đang tải -->
+      <section class="card ad-gate" id="adGate">
+        <img src="assets/capy-sleep.png" alt="" class="ad-gate__img">
+        <p class="ad-gate__title" id="adGateTitle">Loading…</p>
+        <p class="ad-gate__text" id="adGateText"></p>
+        <a href="login.html" class="ad-btn ad-btn--primary" id="adGateBtn" hidden>Log in</a>
+      </section>
+
+      <div id="adApp" hidden>
+        <nav class="ad-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="ad-tab is-on" role="tab" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Overview</button>
+          <button type="button" class="ad-tab" role="tab" data-tab="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.4 3.2-5.3 6.5-5.3s5.9 1.9 6.5 5.3"/><circle cx="17" cy="9.5" r="2.6"/><path d="M17.5 14.3c2.3.3 3.7 1.9 4 4.2"/></svg>Users <span class="ad-tab__n" id="adUsersN"></span></button>
+          <button type="button" class="ad-tab" role="tab" data-tab="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6 4.5 3 5.2v13.3c3-.7 6.5-.4 9 1.3 2.5-1.7 6-2 9-1.3V5.2c-3-.7-6.5-.4-9 1.3z"/><path d="M12 6.5v13.3"/></svg>Library <span class="ad-tab__n" id="adLibN"></span></button>
+          <button type="button" class="ad-tab" role="tab" data-tab="ann"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg>Announcements</button>
+        </nav>
+
+        <!-- ===== Tổng quan ===== -->
+        <section class="ad-panel" data-panel="overview">
+          <div class="stats ad-stats">
+            <div class="stat"><img src="assets/stat-book.png" alt="" class="stat__icon"><div><p class="stat__num" id="ovUsers">–</p><p class="stat__label">Learners</p></div></div>
+            <div class="stat"><img src="assets/stat-calendar.png" alt="" class="stat__icon"><div><p class="stat__num" id="ovNew">–</p><p class="stat__label">New this week</p></div></div>
+            <div class="stat"><img src="assets/icon-fire.png" alt="" class="stat__icon"><div><p class="stat__num" id="ovActive">–</p><p class="stat__label">Active this week</p></div></div>
+            <div class="stat"><img src="assets/stat-layers.png" alt="" class="stat__icon"><div><p class="stat__num" id="ovTests">–</p><p class="stat__label">Tests taken</p></div></div>
+          </div>
+
+          <div class="pg-grid">
+            <section class="card pg-card">
+              <h2 class="card__label card__label--big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="8" width="4" height="12" rx="1.2"/><rect x="17" y="4" width="4" height="16" rx="1.2"/></svg>New Sign-ups</h2>
+              <p class="chart-sub">New accounts per day, last 14 days</p>
+              <div class="ad-bars" id="ovBars"></div>
+            </section>
+            <section class="card pg-card">
+              <h2 class="card__label card__label--big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5z"/></svg>Top Learners</h2>
+              <p class="chart-sub">Most words reviewed, last 7 days</p>
+              <ol class="ad-top" id="ovTop"></ol>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== Người dùng ===== -->
+        <section class="ad-panel" data-panel="users" hidden>
+          <section class="card pg-card ad-card">
+            <h2 class="card__label card__label--big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.4 3.2-5.3 6.5-5.3s5.9 1.9 6.5 5.3"/></svg>Learners</h2>
+            <div class="ad-toolbar">
+              <label class="ad-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="usSearch" placeholder="Search by name or email" aria-label="Search learners"></label>
+              <div class="ad-chips" id="usFilter">
+                <button type="button" class="ad-chip is-on" data-f="all">All</button>
+                <button type="button" class="ad-chip" data-f="admin">Admins</button>
+                <button type="button" class="ad-chip" data-f="locked">Locked</button>
+              </div>
+            </div>
+            <div class="ad-table-wrap">
+              <table class="ad-table">
+                <thead><tr><th>Learner</th><th>Joined</th><th>Last active</th><th class="num">Words learned</th><th class="num">Tests</th><th></th></tr></thead>
+                <tbody id="usBody"></tbody>
+              </table>
+            </div>
+            <p class="ad-empty" id="usEmpty" hidden>No learners match your search.</p>
+          </section>
+        </section>
+
+        <!-- ===== Thư viện ===== -->
+        <section class="ad-panel" data-panel="library" hidden>
+          <section class="card pg-card ad-card">
+            <h2 class="card__label card__label--big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6 4.5 3 5.2v13.3c3-.7 6.5-.4 9 1.3 2.5-1.7 6-2 9-1.3V5.2c-3-.7-6.5-.4-9 1.3z"/><path d="M12 6.5v13.3"/></svg>Library Sets</h2>
+            <div class="ad-toolbar">
+              <label class="ad-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="libSearch" placeholder="Search sets" aria-label="Search sets"></label>
+              <div class="ad-chips" id="libFilter">
+                <button type="button" class="ad-chip is-on" data-f="all">All</button>
+                <button type="button" class="ad-chip" data-f="levels">Levels</button>
+                <button type="button" class="ad-chip" data-f="exams">Exams</button>
+                <button type="button" class="ad-chip" data-f="topics">Topics</button>
+              </div>
+              <button type="button" class="ad-btn ad-btn--primary" id="libNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New set</button>
+            </div>
+            <ul class="ad-sets" id="libList"></ul>
+            <p class="ad-empty" id="libEmpty" hidden>No sets match your search.</p>
+          </section>
+        </section>
+
+        <!-- ===== Thông báo ===== -->
+        <section class="ad-panel" data-panel="ann" hidden>
+          <div class="pg-grid">
+            <section class="card pg-card">
+              <h2 class="card__label card__label--big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>New Announcement</h2>
+              <p class="chart-sub">Sent to everyone’s notification bell</p>
+              <form class="ad-form" id="annForm" novalidate>
+                <label class="ad-field">
+                  <span class="ad-field__label">Title <small id="annTitleN">0/120</small></span>
+                  <input type="text" id="annTitle" maxlength="120" placeholder="CapyLearn just got new features!" required>
+                </label>
+                <label class="ad-field">
+                  <span class="ad-field__label">Message <small id="annBodyN">0/500</small></span>
+                  <textarea id="annBody" rows="4" maxlength="500" placeholder="Tell learners what’s new…"></textarea>
+                </label>
+                <p class="ad-field__label">Preview</p>
+                <div class="ad-preview"><div class="nt-item is-unread" id="annPreview"></div></div>
+                <p class="ad-error" id="annError" role="alert"></p>
+                <button type="submit" class="ad-btn ad-btn--primary ad-btn--wide" id="annSend">Send to everyone</button>
+              </form>
+            </section>
+            <section class="card pg-card">
+              <h2 class="card__label card__label--big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Sent</h2>
+              <p class="chart-sub">Announcements from the last 30 days show up for learners</p>
+              <ul class="ad-ann" id="annList"></ul>
+              <p class="ad-empty" id="annEmpty" hidden>Nothing sent yet.</p>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== Chi tiết người dùng ===== -->
+  <dialog class="ad-modal" id="usModal" aria-labelledby="usName">
+    <div class="ad-modal__box">
+      <div class="ad-user">
+        <img class="ad-avatar ad-avatar--big" id="usAvatar" alt="">
+        <div>
+          <h2 class="ad-modal__title" id="usName" data-no-i18n></h2>
+          <p class="ad-user__email" id="usEmail" data-no-i18n></p>
+          <p class="ad-user__badges" id="usBadges"></p>
+        </div>
+      </div>
+      <div class="ad-mini" id="usStats"></div>
+      <div>
+        <p class="ad-field__label">Recent tests</p>
+        <ul class="ad-recent" id="usTests"></ul>
+      </div>
+      <p class="ad-note" id="usSelf" hidden>This is you, so your own role and lock can’t be changed here.</p>
+      <div class="ad-modal__actions ad-modal__actions--split">
+        <div class="ad-modal__danger">
+          <button type="button" class="ad-btn" id="usRole"></button>
+          <button type="button" class="ad-btn ad-btn--danger" id="usLock"></button>
+        </div>
+        <button type="button" class="ad-btn" id="usClose">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===== Sửa bộ từ ===== -->
+  <dialog class="ad-modal ad-modal--wide" id="setModal" aria-labelledby="setTitle">
+    <form class="ad-modal__box" id="setForm" novalidate>
+      <h2 class="ad-modal__title" id="setTitle">New set</h2>
+      <div class="ad-row">
+        <label class="ad-field ad-field--grow">
+          <span class="ad-field__label">Set name</span>
+          <input type="text" id="setName" maxlength="80" placeholder="Travel · Airport" required>
+        </label>
+        <label class="ad-field">
+          <span class="ad-field__label">Category</span>
+          <select id="setCat">
+            <option value="levels">Levels</option>
+            <option value="exams">Exams</option>
+            <option value="topics">Topics</option>
+          </select>
+        </label>
+      </div>
+      <div class="ad-field">
+        <span class="ad-field__label">Icon</span>
+        <div class="ad-icons" id="setIcons" role="radiogroup" aria-label="Icon"></div>
+      </div>
+      <label class="ad-field">
+        <span class="ad-field__label">Word list <small id="setCount"></small></span>
+        <textarea id="setVocab" rows="9" spellcheck="false" placeholder="One word per line:  word | /pronunciation/ | meaning&#10;hello | /həˈləʊ/ | xin chào&#10;goodbye | /ˌɡʊdˈbaɪ/ | tạm biệt"></textarea>
+        <span class="ad-hint">You can paste straight from Excel or Google Sheets (3 columns). The pronunciation column is optional.</span>
+      </label>
+      <label class="ad-field ad-field--small" id="setWordsField">
+        <span class="ad-field__label">Number of words (when there’s no word list yet)</span>
+        <input type="number" id="setWords" min="0" max="20000" value="0">
+      </label>
+      <p class="ad-error" id="setError" role="alert"></p>
+      <div class="ad-modal__actions">
+        <button type="button" class="ad-btn" id="setCancel">Cancel</button>
+        <button type="submit" class="ad-btn ad-btn--primary" id="setSave">Save set</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Xác nhận ===== -->
+  <dialog class="ad-modal" id="cfModal" aria-labelledby="cfTitle">
+    <div class="ad-modal__box">
+      <h2 class="ad-modal__title" id="cfTitle" data-no-i18n></h2>
+      <p class="ad-note" id="cfText" data-no-i18n></p>
+      <div class="ad-modal__actions">
+        <button type="button" class="ad-btn" id="cfNo">Cancel</button>
+        <button type="button" class="ad-btn ad-btn--danger" id="cfYes" data-no-i18n></button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/header.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/notifs.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
