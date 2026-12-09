@@ -334,6 +334,7 @@
 .qz-dd__box svg { width: 15px; height: 15px; opacity: 0; }
 .qz-dd__item.is-on .qz-dd__box { background: #88A05E; border-color: #758B4E; }
 .qz-dd__item.is-on .qz-dd__box svg { opacity: 1; }
+.qz-dd__item.is-disabled { opacity: .5; cursor: not-allowed; }
 .qz-dd__empty { padding: .8rem; text-align: center; color: var(--brown-soft); }
 .qz-dd__empty a { display: block; margin-top: .4rem; color: var(--link); font-weight: 700; }
 

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/learn.css">
+  <link rel="stylesheet" href="css/test.css">
+</head>
+<body data-page="test">
+
+  <div class="ts" id="tsApp">
+    <!-- ===== Thanh trên ===== -->
+    <header class="ts-top">
+      <button type="button" class="ts-icon" id="tsBack" aria-label="Back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="ts-name">
+        <h1 class="ts-name__text" id="tsName" data-no-i18n></h1>
+        <input class="ts-name__input" id="tsNameInput" maxlength="60" hidden aria-label="Test name">
+        <button type="button" class="ts-icon ts-icon--sm" id="tsRename" aria-label="Rename test" title="Rename test">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4L18.5 7.5l-4-4L4 14z"/><path d="M3.5 21h17"/></svg>
+        </button>
+      </div>
+      <div class="ts-top__right">
+        <span class="ts-pill ts-timer" id="tsTimer" title="Time">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <span id="tsTime">00:00</span>
+        </span>
+        <button type="button" class="ts-icon ts-icon--ring" id="tsFull" aria-label="Full screen" title="Full screen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button type="button" class="ts-pill ts-finish" id="tsFinish">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+          Finish
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== Làm bài ===== -->
+    <div class="ts-body" id="tsBody">
+      <section class="ts-main">
+        <svg class="ts-spark" viewBox="0 0 70 70" aria-hidden="true"><path d="M10 6 L18 24 M30 24 L50 16 M30 44 L52 46" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+        <div class="ts-q" id="tsQ">
+          <div class="ts-q__head">
+            <span class="ts-tag ts-tag--num" id="tsNum">1 / 1</span>
+            <span class="ts-tag" id="tsType"></span>
+            <button type="button" class="ts-icon ts-mark" id="tsMark" aria-label="Save word" title="Save word" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>
+            </button>
+          </div>
+          <div class="ts-q__body" id="tsQBody"></div>
+        </div>
+        <div class="ts-nav">
+          <button type="button" class="ts-btn" id="tsPrev">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+            Previous
+          </button>
+          <button type="button" class="ts-btn ts-btn--primary" id="tsNext">
+            <span id="tsNextLabel">Next</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <aside class="ts-side">
+        <h2 class="ts-side__title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+          Question list
+        </h2>
+        <div class="ts-grid" id="tsGrid"></div>
+        <hr class="ts-side__sep">
+        <ul class="ts-legend">
+          <li><span class="ts-cell is-answered"></span>Answered</li>
+          <li><span class="ts-cell is-current"></span>Current</li>
+          <li><span class="ts-cell"></span>Not answered</li>
+        </ul>
+        <p class="ts-side__count" id="tsCount"></p>
+      </aside>
+    </div>
+
+    <!-- ===== Kết quả ===== -->
+    <section class="ts-result" id="tsResult" hidden>
+      <div class="ts-result__card">
+        <img src="assets/sticker-done.png" alt="" class="ln-done__capy" id="tsResCapy">
+        <h2 class="ln-done__title" id="tsResTitle"></h2>
+        <p class="ln-done__sub" id="tsResSub"></p>
+        <div class="ln-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" class="ln-ring__track"/>
+            <circle cx="60" cy="60" r="50" class="ln-ring__again" id="tsRingBad"/>
+            <circle cx="60" cy="60" r="50" class="ln-ring__ok" id="tsRingOk"/>
+          </svg>
+          <div class="ln-ring__text">
+            <p class="ln-ring__num" id="tsScore">0/0</p>
+            <p class="ln-ring__label" id="tsPct">0%</p>
+          </div>
+        </div>
+        <div class="ln-result">
+          <div><p class="ln-result__num ln-result__num--ok" id="tsOkN">0</p><p>Correct</p></div>
+          <div><p class="ln-result__num ln-result__num--again" id="tsBadN">0</p><p>Wrong</p></div>
+          <div><p class="ln-result__num" id="tsUsed">0:00</p><p>Time</p></div>
+        </div>
+        <div class="ts-result__actions">
+          <button type="button" class="ln-again-btn" id="tsRetry">Try again</button>
+          <a href="practice.html" class="ln-link">Back to Practice</a>
+        </div>
+      </div>
+      <div class="ts-review" id="tsReview" hidden>
+        <h3 class="ts-review__title">Answers</h3>
+        <ol class="ts-review__list" id="tsReviewList"></ol>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hỏi lại trước khi nộp / thoát -->
+  <dialog class="ts-confirm" id="tsConfirm">
+    <form method="dialog" class="ts-confirm__box">
+      <p class="ts-confirm__title" id="tsConfirmTitle"></p>
+      <p class="ts-confirm__text" id="tsConfirmText"></p>
+      <div class="ts-confirm__actions">
+        <button value="cancel" class="ts-btn">Keep going</button>
+        <button value="ok" class="ts-btn ts-btn--primary" id="tsConfirmOk"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/test.js"></script>
+</body>
+</html>

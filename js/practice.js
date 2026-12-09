@@ -86,6 +86,7 @@
     .filter((x) => x.type === 'set')
     .map((x) => allSets.find((s) => s.id === x.id))
     .filter(Boolean);
+  const wc = (s) => (s.vocab ? s.vocab.length : 0); // số từ thật có trong bộ
   const qzErr = document.getElementById('qzError');
   const quizBtn = document.getElementById('createQuiz');
   const quizLabel = document.getElementById('quizLabel');
@@ -116,11 +117,11 @@
 
   setList.innerHTML = savedSets.length
     ? savedSets.map((s) => `
-        <li class="qz-dd__item" role="option" aria-selected="false" data-id="${s.id}" tabindex="0">
+        <li class="qz-dd__item${wc(s) ? '' : ' is-disabled'}" role="option" aria-selected="false" aria-disabled="${!wc(s)}" data-id="${s.id}" tabindex="0">
           ${tick}
           <img src="${s.icon}" alt="">
           <span class="qz-dd__name" data-no-i18n>${escapeHtml(s.name)}</span>
-          <span class="qz-dd__meta">${t('{n} words', { n: s.words })}</span>
+          <span class="qz-dd__meta">${wc(s) ? t('{n} words', { n: wc(s) }) : t('No words yet')}</span>
         </li>`).join('')
     : `<li class="qz-dd__empty">${t('Save some vocabulary sets first, then build a test from them.')}
          <a href="vocab-sets.html">${t('Browse vocabulary sets')} →</a></li>`;
@@ -135,6 +136,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openDD(false); });
 
   function toggleSet(li) {
+    if (li.classList.contains('is-disabled')) { qzErr.textContent = t('This set has no word list yet.'); return; }
     const id = li.dataset.id;
     if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
     li.classList.toggle('is-on', chosen.has(id));
@@ -159,7 +161,7 @@
 
   function updateQuiz() {
     const sel = selectedSets();
-    const words = sel.reduce((sum, s) => sum + s.words, 0);
+    const words = sel.reduce((sum, s) => sum + wc(s), 0);
     // tóm tắt trên nút dropdown
     ddText.classList.toggle('is-placeholder', !sel.length);
     ddText.textContent = !sel.length ? t('Choose one or more sets...')
@@ -175,7 +177,7 @@
 
   quizBtn.addEventListener('click', () => {
     const sel = selectedSets();
-    const words = sel.reduce((sum, s) => sum + s.words, 0);
+    const words = sel.reduce((sum, s) => sum + wc(s), 0);
     if (!sel.length) { qzErr.textContent = t('Choose at least one vocabulary set.'); openDD(true); return; }
     if (!words) { qzErr.textContent = t('These sets have no words yet'); return; }
     const test = {
@@ -193,8 +195,7 @@
       list.unshift(test);
       localStorage.setItem('capylearn_tests', JSON.stringify(list));
     } catch (err) { /* ignore */ }
-    // TODO: mở trang làm bài kiểm tra khi có
-    showToast(t('Test created: {n} questions – test mode coming soon 🐾', { n: test.count }));
+    location.href = `test.html?id=${encodeURIComponent(test.id)}`;
   });
 
   updateQuiz();
