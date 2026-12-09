@@ -63,7 +63,7 @@
     const user = tools.querySelector('.nav__user');
     const gear = tools.querySelector('#settingsBtn');
     if (user) {
-      user.className = `side__link side__link--row${page === 'login' ? ' is-active' : ''}`;
+      user.className = `side__link side__link--row${page === 'account' ? ' is-active' : ''}`;
       user.removeAttribute('aria-label');
       user.innerHTML = row('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.2-2.3 3.2-3.5 5.5-3.5s4.3 1.2 5.5 3.5"/>', tr0('Account'), true);
       extra.append(user);

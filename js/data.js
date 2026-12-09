@@ -46,7 +46,36 @@ const CapyData = (function () {
     return { id: slug(category + '-' + name), name, words, progress: 0, category, icon, unit, parts };
   }
 
+  const SAMPLE_SET = {
+    ...mk('topics', 'Sample', 20, SPROUT),
+    vocab: [
+      { w: 'hello', p: '/həˈləʊ/', m: 'xin chào' },
+      { w: 'goodbye', p: '/ˌɡʊdˈbaɪ/', m: 'tạm biệt' },
+      { w: 'please', p: '/pliːz/', m: 'làm ơn; vui lòng' },
+      { w: 'thanks', p: '/θæŋks/', m: 'cảm ơn' },
+      { w: 'friend', p: '/frend/', m: 'người bạn' },
+      { w: 'family', p: '/ˈfæməli/', m: 'gia đình' },
+      { w: 'home', p: '/həʊm/', m: 'nhà; tổ ấm' },
+      { w: 'school', p: '/skuːl/', m: 'trường học' },
+      { w: 'book', p: '/bʊk/', m: 'quyển sách' },
+      { w: 'water', p: '/ˈwɔːtə/', m: 'nước' },
+      { w: 'food', p: '/fuːd/', m: 'thức ăn' },
+      { w: 'apple', p: '/ˈæpəl/', m: 'quả táo' },
+      { w: 'morning', p: '/ˈmɔːnɪŋ/', m: 'buổi sáng' },
+      { w: 'night', p: '/naɪt/', m: 'ban đêm' },
+      { w: 'happy', p: '/ˈhæpi/', m: 'vui vẻ; hạnh phúc' },
+      { w: 'small', p: '/smɔːl/', m: 'nhỏ; bé' },
+      { w: 'learn', p: '/lɜːn/', m: 'học; học hỏi' },
+      { w: 'read', p: '/riːd/', m: 'đọc' },
+      { w: 'write', p: '/raɪt/', m: 'viết' },
+      { w: 'listen', p: '/ˈlɪsən/', m: 'lắng nghe' },
+    ],
+  };
+  const copySample = () => ({ ...SAMPLE_SET, vocab: SAMPLE_SET.vocab.map((v) => ({ ...v })) });
+  const SAMPLE_MIGRATION_KEY = 'capylearn_sample_v1';
+
   const DEFAULT_SETS = [
+    SAMPLE_SET,
     // Levels
     mk('levels', 'A1 · Beginner', 500, SPROUT),
     mk('levels', 'A2 · Elementary', 600, FLOWER),
@@ -119,9 +148,20 @@ const CapyData = (function () {
   function getSets() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const sets = JSON.parse(raw);
+        if (Array.isArray(sets)) {
+          // Thêm một lần cho thư viện đã lưu, giữ nguyên bộ từ và tiến độ hiện có.
+          if (!localStorage.getItem(SAMPLE_MIGRATION_KEY)) {
+            if (!sets.some((s) => s.id === SAMPLE_SET.id)) sets.unshift(copySample());
+            localStorage.setItem(KEY, JSON.stringify(sets));
+            localStorage.setItem(SAMPLE_MIGRATION_KEY, 'true');
+          }
+          return sets;
+        }
+      }
     } catch (e) { /* ignore */ }
-    return DEFAULT_SETS.map((s) => ({ ...s }));
+    return DEFAULT_SETS.map((s) => s.id === SAMPLE_SET.id ? copySample() : { ...s });
   }
 
   function saveSets(sets) {
@@ -275,11 +315,21 @@ const CapyData = (function () {
     return { state: 'studying', n: left };
   }
 
+  // Chọn giọng tiếng Anh rõ ràng, độc lập với ngôn ngữ giao diện/thiết bị.
+  function useEnglishVoice(utterance) {
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find((v) => /^en[-_]US$/i.test(v.lang))
+      || voices.find((v) => /^en(?:[-_]|$)/i.test(v.lang));
+    utterance.lang = voice ? voice.lang : 'en-US';
+    if (voice) utterance.voice = voice;
+  }
+
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
   return {
+    useEnglishVoice,
     ICONS, getCategories, saveCategories, getSets, saveSets, getDueReviews, setMeta, splitName, fmtNum,
     dateKey, getStudyLog, getWordsOn, recordStudy, calcStreaks, escapeHtml,
     getMood, markReviewedToday,

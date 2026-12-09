@@ -141,17 +141,11 @@
   }
 
   // ---------- Phát âm (giọng đọc có sẵn của trình duyệt) ----------
-  function guessLang(text) {
-    if (/[぀-ヿ]/.test(text)) return 'ja-JP';
-    if (/[가-힯]/.test(text)) return 'ko-KR';
-    if (/[一-鿿]/.test(text)) return 'zh-CN';
-    return 'en-US';
-  }
   function speak(word, btn) {
     if (!('speechSynthesis' in window)) { toast(t('Your browser can’t read words aloud.')); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(word);
-    u.lang = guessLang(word);
+    CapyData.useEnglishVoice(u);
     u.rate = 0.9;
     btn.classList.add('is-playing');
     u.onend = u.onerror = () => btn.classList.remove('is-playing');
@@ -188,8 +182,13 @@
   $('stSearch').addEventListener('input', render);
 
   // TODO: mở chế độ học flashcard / ôn tập khi có
-  $('stStart').addEventListener('click', () => toast(t('Flashcard mode coming soon 🐾')));
-  $('stReview').addEventListener('click', () => toast(t('Review mode coming soon 🐾')));
+  const learnUrl = (m) => `learn.html?id=${encodeURIComponent(set.id)}&mode=${m}`;
+  $('stStart').addEventListener('click', () => { location.href = learnUrl('learn'); });
+  $('stReview').addEventListener('click', () => {
+    const any = vocab.some((v) => getWordStatus(set.id, v.w) !== 'new');
+    if (!any) { toast(t('Learn some words first, then come back to review 🐾')); return; }
+    location.href = learnUrl('review');
+  });
 
   render();
 })();

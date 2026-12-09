@@ -20,6 +20,11 @@ function showToast(msg) {
 }
 
 function saveUser(user) {
+  // giữ tên, ảnh đại diện, ngày bắt đầu nếu đăng nhập lại cùng tài khoản
+  let old = {};
+  try { old = JSON.parse(localStorage.getItem('capylearn_user')) || {}; } catch (e) { /* ignore */ }
+  const same = (old.email || '') === (user.email || '');
+  user = Object.assign({ createdAt: Date.now() }, same ? old : {}, user);
   try { localStorage.setItem('capylearn_user', JSON.stringify(user)); } catch (e) { /* ignore */ }
 }
 

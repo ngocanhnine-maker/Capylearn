@@ -26,6 +26,7 @@
     saved: 'dashboard.html',
     'create-set': 'saved.html',
     set: 'vocab-sets.html',
+    account: 'dashboard.html',
   };
 
   const links = [
@@ -143,7 +144,7 @@
         </nav>
         <div class="header__actions">
           ${settings}
-          <a href="login.html" class="nav__user${page === 'login' ? ' is-active' : ''}" aria-label="Tài khoản">
+          <a href="account.html" class="nav__user${page === 'account' ? ' is-active' : ''}" aria-label="Tài khoản">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="12" cy="8.5" r="3.6" fill="currentColor"/>
               <path d="M5.5 19c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2" fill="currentColor"/>

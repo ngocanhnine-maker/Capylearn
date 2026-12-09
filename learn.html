@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcard – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/learn.css">
+</head>
+<body data-page="learn">
+
+  <main class="ln">
+    <!-- ===== Đang học ===== -->
+    <section class="ln-box" id="lnStudy">
+      <div class="ln-top">
+        <a class="ln-icon" id="lnBack" aria-label="Back" title="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+        </a>
+        <div class="ln-top__text">
+          <h1 class="ln-title" id="lnName" data-no-i18n></h1>
+          <p class="ln-sub" id="lnMode">Flashcard</p>
+        </div>
+        <a class="ln-icon" id="lnClose" aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </a>
+      </div>
+
+      <div class="ln-progress">
+        <div class="ln-progress__bar" role="progressbar" aria-valuemin="0" id="lnBar"><span id="lnBarFill"></span></div>
+        <span class="ln-progress__num" id="lnDone">0/0</span>
+      </div>
+
+      <div class="ln-card" id="lnCard" tabindex="0" role="button" aria-label="Flip card">
+        <div class="ln-card__inner">
+          <div class="ln-face ln-face--front">
+            <p class="ln-face__label">Front side</p>
+            <p class="ln-word" id="lnWord" data-no-i18n></p>
+            <p class="ln-pron" id="lnPron" data-no-i18n></p>
+            <p class="ln-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>
+              Click to flip
+            </p>
+          </div>
+          <div class="ln-face ln-face--back">
+            <p class="ln-face__label">Back side</p>
+            <p class="ln-mean" id="lnMean" data-no-i18n></p>
+            <p class="ln-back-word" id="lnBackWord" data-no-i18n></p>
+            <p class="ln-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>
+              Click to flip
+            </p>
+          </div>
+        </div>
+        <div class="ln-card__tools">
+          <button type="button" class="ln-tool" id="lnSpeak" aria-label="Listen" title="Listen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10"/></svg>
+          </button>
+          <button type="button" class="ln-tool" id="lnMark" aria-label="Save word" title="Save word" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ln-nav">
+        <button type="button" class="ln-icon" id="lnPrev" aria-label="Previous card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <span id="lnPos">1 / 1</span>
+        <button type="button" class="ln-icon" id="lnNext" aria-label="Next card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="ln-answers">
+        <button type="button" class="ln-ans ln-ans--again" id="lnAgain">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>
+          Need review
+        </button>
+        <button type="button" class="ln-ans ln-ans--ok" id="lnOk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          Got it
+        </button>
+      </div>
+      <p class="ln-keys">Space: flip · ← →: move · 1: need review · 2: got it</p>
+    </section>
+
+    <!-- ===== Học xong ===== -->
+    <section class="ln-box ln-done" id="lnFinish" hidden>
+      <img src="assets/sticker-done.png" alt="" class="ln-done__capy">
+      <h2 class="ln-done__title">Great job, you’re done!</h2>
+      <p class="ln-done__sub">A little progress every day <img src="assets/icon-heart.png" alt="" class="ln-done__heart"></p>
+
+      <div class="ln-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="50" class="ln-ring__track"/>
+          <circle cx="60" cy="60" r="50" class="ln-ring__again" id="lnRingAgain"/>
+          <circle cx="60" cy="60" r="50" class="ln-ring__ok" id="lnRingOk"/>
+        </svg>
+        <div class="ln-ring__text">
+          <p class="ln-ring__num" id="lnRingNum">0/0</p>
+          <p class="ln-ring__label">Finished</p>
+        </div>
+      </div>
+
+      <div class="ln-result">
+        <div><p class="ln-result__num ln-result__num--ok" id="lnOkN">0</p><p>Got it</p></div>
+        <div><p class="ln-result__num ln-result__num--again" id="lnAgainN">0</p><p>Need review</p></div>
+      </div>
+
+      <button type="button" class="ln-again-btn" id="lnRetry"></button>
+      <a class="ln-link" id="lnBackSet">Back to the vocabulary set</a>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/learn.js"></script>
+</body>
+</html>
