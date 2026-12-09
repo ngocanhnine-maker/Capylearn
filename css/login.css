@@ -240,3 +240,21 @@
 }
 .auth-done__text strong { color: var(--brown); word-break: break-all; }
 .auth-done .btn-login { text-decoration: none; }
+
+/* ---------- Quên mật khẩu ---------- */
+.auth-forgot {
+  display: block;
+  width: fit-content;
+  margin: -4px 6px 6px auto;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-forgot:hover { color: var(--link-hover); }
+.auth-card__sub {
+  margin: -.6rem 0 1.3rem;
+  font-size: 1.15rem;
+  color: var(--brown-soft);
+}

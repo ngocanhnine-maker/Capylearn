@@ -89,3 +89,12 @@ document.getElementById('guestBtn').addEventListener('click', async () => {
   setTimeout(() => (location.href = 'dashboard.html'), 900);
 });
 
+
+// Quên mật khẩu: mang theo email đã nhập
+document.getElementById('forgotLink').addEventListener('click', (e) => {
+  const v = form.email.value.trim();
+  if (v) e.currentTarget.href = 'forgot.html?email=' + encodeURIComponent(v);
+});
+
+// Link xác nhận email hết hạn / lỗi → báo dưới form
+if (cloud && cloud.linkError) errorEl.textContent = cloud.errorText(cloud.linkError);

@@ -23,7 +23,19 @@ const CapyCloud = (function () {
   const UID_KEY = 'capylearn_uid';        // tài khoản đang dùng dữ liệu trên máy
   const LIB_KEY = 'capylearn_library';
   // Trang đang làm dở (học, làm bài, soạn bộ từ) thì không tự tải lại
-  const NO_RELOAD = ['learn', 'test', 'create-set', 'login', 'signup'];
+  const NO_RELOAD = ['learn', 'test', 'create-set', 'login', 'signup', 'forgot'];
+
+  // Link trong email (xác nhận / đặt lại mật khẩu) trả về dạng #access_token=…&type=recovery
+  // hoặc #error=…&error_code=otp_expired. Đọc trước khi supabase-js xóa khỏi địa chỉ.
+  const linkParams = new URLSearchParams(location.hash.slice(1));
+  const isRecoveryLink = linkParams.get('type') === 'recovery';
+  const linkError = linkParams.get('error_code') || linkParams.get('error')
+    ? { code: linkParams.get('error_code') || linkParams.get('error'), message: linkParams.get('error_description') || '' }
+    : null;
+  // Supabase có thể đưa về trang khác (Site URL) → chuyển sang trang đặt mật khẩu
+  if (enabled && isRecoveryLink && !/forgot\.html$/.test(location.pathname)) {
+    location.replace('forgot.html' + location.hash);
+  }
 
   const store = window.localStorage;
   const rawSet = Storage.prototype.setItem;
@@ -223,8 +235,9 @@ const CapyCloud = (function () {
   }
 
   // Trả về phiên nếu đăng nhập luôn được, null nếu cần xác nhận email
-  // Link trong email xác nhận đưa về trang đăng nhập của web
-  const loginUrl = () => (/^https?:$/.test(location.protocol) ? new URL('login.html', location.href).href : undefined);
+  // Link trong email đưa về đúng trang của web (chạy từ file:// thì để Supabase dùng Site URL)
+  const pageUrl = (name) => (/^https?:$/.test(location.protocol) ? new URL(name, location.href).href : undefined);
+  const loginUrl = () => pageUrl('login.html');
 
   async function signUp(email, password, name) {
     const c = await ready;
@@ -250,6 +263,30 @@ const CapyCloud = (function () {
     if (error) throw error;
   }
 
+  // ---------- Quên mật khẩu ----------
+  async function sendReset(email) {
+    const c = await ready;
+    if (!c) throw new Error('Cloud is not available.');
+    const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: pageUrl('forgot.html') });
+    if (error) throw error;
+  }
+
+  // Trang mở từ link đặt lại mật khẩu: trả về phiên nếu link còn hiệu lực
+  async function recoverySession() {
+    if (!isRecoveryLink) return null;
+    return session();
+  }
+
+  async function updatePassword(password) {
+    const c = await ready;
+    if (!c) throw new Error('Cloud is not available.');
+    const { error } = await c.auth.updateUser({ password });
+    if (error) throw error;
+    const sess = await session();
+    if (sess) await attach(sess);
+    return sess;
+  }
+
   async function signOut() {
     if (enabled) {
       try { await flush(); } catch (e) { /* ignore */ }
@@ -268,6 +305,8 @@ const CapyCloud = (function () {
     if (/invalid_credentials|Invalid login credentials/i.test(code)) return t('Wrong email or password.');
     if (/email_not_confirmed|Email not confirmed/i.test(code)) return t('Please confirm your email first (check your inbox).');
     if (/user_already_exists|already registered/i.test(code)) return t('This email is already registered. Try logging in.');
+    if (/same_password/i.test(code)) return t('Your new password must be different from the old one.');
+    if (/otp_expired|expired|invalid.*(link|token)/i.test(code)) return t('This link has expired. Please request a new one.');
     if (/weak_password/i.test(code)) return t('Password is too weak. Try a longer one.');
     if (/rate limit|over_email_send_rate_limit|over_request_rate_limit/i.test(code)) return t('Too many tries. Please wait a moment.');
     if (/fetch|network/i.test(code)) return t('Can’t reach the server. Check your connection.');
@@ -281,6 +320,11 @@ const CapyCloud = (function () {
     signIn,
     signUp,
     resendConfirm,
+    sendReset,
+    recoverySession,
+    updatePassword,
+    isRecoveryLink,
+    linkError,
     signOut,
     flush,
     isSignedIn: () => !!uid,

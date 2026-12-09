@@ -20,6 +20,7 @@
   const PARENT = {
     login: 'index.html',
     signup: 'login.html',
+    forgot: 'login.html',
     dashboard: 'index.html',
     'vocab-sets': 'dashboard.html',
     practice: 'dashboard.html',
