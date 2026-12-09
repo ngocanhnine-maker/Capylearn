@@ -49,7 +49,7 @@
     </div>
     <nav class="side__nav" id="sideNav">
       ${links.map((l) => `
-        <a href="${l.href}" class="side__link${l.id === activeId ? ' is-active' : ''}"${l.id === activeId ? ' aria-current="page"' : ''}>${row(icons[l.icon], l.label)}</a>`).join('')}
+        <a href="${l.href}" title="${tr0(l.label)}" class="side__link${l.id === activeId ? ' is-active' : ''}"${l.id === activeId ? ' aria-current="page"' : ''}>${row(icons[l.icon], l.label)}</a>`).join('')}
     </nav>
     <hr class="side__sep">
     <div class="side__extra" id="sideExtra"></div>
@@ -76,8 +76,32 @@
     }
     tools.remove();
   }
-  // bỏ thói quen cũ: menu thu gọn
-  try { localStorage.removeItem('capylearn_sidebar_collapsed'); } catch (e) { /* ignore */ }
+
+  // ---------- Thu gọn / mở rộng menu (chỉ trên máy tính) ----------
+  const extra = el.querySelector('#sideExtra');
+  extra.insertAdjacentHTML('beforeend', `
+    <button type="button" class="side__link side__link--row side__collapse" id="sideCollapse" aria-controls="siteSidebar">
+      ${row('<path d="m11 7-5 5 5 5"/><path d="m18 7-5 5 5 5"/>', tr0('Collapse'))}
+    </button>`);
+  const collapseBtn = el.querySelector('#sideCollapse');
+  const layout = el.closest('.dash');
+  function setCollapsed(on) {
+    if (layout) layout.classList.toggle('is-side-collapsed', on);
+    collapseBtn.querySelector('.side__label').textContent = tr0(on ? 'Expand' : 'Collapse');
+    collapseBtn.title = tr0(on ? 'Expand sidebar' : 'Collapse sidebar');
+    collapseBtn.setAttribute('aria-expanded', String(!on));
+    try { localStorage.setItem('capylearn_sidebar_collapsed', String(on)); } catch (e) { /* ignore */ }
+  }
+  let isCollapsed = false;
+  try { isCollapsed = localStorage.getItem('capylearn_sidebar_collapsed') === 'true'; } catch (e) { /* ignore */ }
+  setCollapsed(isCollapsed);
+  collapseBtn.addEventListener('click', () => {
+    isCollapsed = !isCollapsed;
+    setCollapsed(isCollapsed);
+    window.dispatchEvent(new Event('resize')); // biểu đồ vẽ lại theo bề rộng mới
+  });
+  // các hàng Tài khoản / Cài đặt cũng cần tên khi rê chuột lúc thu gọn
+  extra.querySelectorAll('.side__link').forEach((a) => { if (!a.title) a.title = a.querySelector('.side__label').textContent; });
 
   // Trên điện thoại menu là hàng ngang: cuộn tới mục đang mở
   const nav = el.querySelector('.side__nav');

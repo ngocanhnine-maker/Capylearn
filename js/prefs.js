@@ -41,6 +41,8 @@
     'Account': 'Tài khoản',
     'Expand sidebar': 'Mở rộng thanh bên',
     'Collapse sidebar': 'Thu gọn thanh bên',
+    'Collapse': 'Thu gọn',
+    'Expand': 'Mở rộng',
     'Theme': 'Giao diện',
     'Light': 'Sáng',
     'Dark': 'Tối',

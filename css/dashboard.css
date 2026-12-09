@@ -515,6 +515,23 @@
   .side__link--row { min-height: 48px; }
 }
 
+/* ---------- Thu gọn menu (máy tính) ---------- */
+.dash { transition: grid-template-columns .3s ease; }
+.side__collapse { color: var(--brown-soft); background: transparent; }
+.side__collapse .side__ico svg { width: 26px; height: 26px; transition: transform .3s; }
+@media (min-width: 901px) {
+  .dash.is-side-collapsed { grid-template-columns: 96px minmax(0, 1fr); }
+  .is-side-collapsed .side { padding-inline: .7rem; }
+  .is-side-collapsed .side__brand { justify-content: center; }
+  .is-side-collapsed :is(.logo__text, .side__leaf, .side__label, .side__chev, .sticker) { display: none; }
+  .is-side-collapsed .side__link { justify-content: center; padding: .45rem 0; }
+  .is-side-collapsed .side__link:hover { transform: none; }
+  .is-side-collapsed .side__sep { margin-inline: 0; }
+  .is-side-collapsed .side__collapse { margin-top: auto; }
+  .is-side-collapsed .side__extra { flex: 1; }
+  .is-side-collapsed .side__collapse .side__ico svg { transform: rotate(180deg); }
+}
+
 /* điện thoại / máy tính bảng: menu thành hàng ngang, chỉ còn icon + chữ */
 @media (max-width: 900px) {
   .side { display: flex; flex-direction: column; gap: .6rem; padding: .7rem 16px; }
@@ -526,7 +543,7 @@
   .side__ico { width: 30px; }
   .side__ico svg { width: 22px; height: 22px; }
   .side__label { margin-left: .4rem; padding-left: .6rem; white-space: nowrap; }
-  .side__chev, .side__sep { display: none; }
+  .side__chev, .side__sep, .side__collapse { display: none; }
   .side__extra { position: absolute; top: .7rem; right: 16px; }
   .side__extra .side__label { display: none; }
   .side__extra .side__link { padding: .3rem; min-height: 42px; }
