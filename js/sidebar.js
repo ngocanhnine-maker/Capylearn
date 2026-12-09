@@ -35,15 +35,49 @@
     { id: 'saved',      label: 'Saved',           href: 'saved.html',      icon: 'bookmark' },
   ];
 
+  const tr0 = (k) => (window.t ? window.t(k) : k);
+  const tools = el.querySelector('.side__tools');
+  const logo = el.querySelector('.logo');
+  const CHEVRON = '<svg class="side__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  const row = (icon, label, chev) => `
+    <span class="side__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></span>
+    <span class="side__label">${label}</span>${chev ? CHEVRON : ''}`;
+
   el.innerHTML = `
-    <nav class="side__nav">
+    <div class="side__brand">
+      <img src="assets/leaf-right.png" alt="" class="side__leaf">
+    </div>
+    <nav class="side__nav" id="sideNav">
       ${links.map((l) => `
-        <a href="${l.href}" class="side__link${l.id === activeId ? ' is-active' : ''}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[l.icon]}</svg>
-          ${l.label}
-        </a>`).join('')}
+        <a href="${l.href}" class="side__link${l.id === activeId ? ' is-active' : ''}"${l.id === activeId ? ' aria-current="page"' : ''}>${row(icons[l.icon], l.label)}</a>`).join('')}
     </nav>
+    <hr class="side__sep">
+    <div class="side__extra" id="sideExtra"></div>
     <a class="sticker" id="sideSticker" hidden></a>`;
+
+  if (logo) el.querySelector('.side__brand').prepend(logo);
+
+  // Tài khoản + Cài đặt: dùng lại đúng nút của header.js (giữ nguyên sự kiện mở hộp Cài đặt)
+  if (tools) {
+    const extra = el.querySelector('#sideExtra');
+    const user = tools.querySelector('.nav__user');
+    const gear = tools.querySelector('#settingsBtn');
+    if (user) {
+      user.className = `side__link side__link--row${page === 'login' ? ' is-active' : ''}`;
+      user.removeAttribute('aria-label');
+      user.innerHTML = row('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.2-2.3 3.2-3.5 5.5-3.5s4.3 1.2 5.5 3.5"/>', tr0('Account'), true);
+      extra.append(user);
+    }
+    if (gear) {
+      gear.className = 'side__link side__link--row';
+      gear.removeAttribute('aria-label');
+      gear.innerHTML = row('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', tr0('Settings'), true);
+      extra.append(gear);
+    }
+    tools.remove();
+  }
+  // bỏ thói quen cũ: menu thu gọn
+  try { localStorage.removeItem('capylearn_sidebar_collapsed'); } catch (e) { /* ignore */ }
 
   // Trên điện thoại menu là hàng ngang: cuộn tới mục đang mở
   const nav = el.querySelector('.side__nav');
@@ -82,6 +116,7 @@
     const m = MOODS[mood.state];
     const box = document.getElementById('sideSticker');
     box.href = m.href;
+    box.title = m.text.replace(/<[^>]+>/g, '');
     box.className = `sticker sticker--${mood.state}`;
     box.innerHTML = `
       <span class="sticker__bubble">${m.text}</span>

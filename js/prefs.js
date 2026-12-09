@@ -19,6 +19,11 @@
   document.documentElement.dataset.theme = theme;
   document.documentElement.lang = lang;
 
+  // cỡ hiển thị: thu / phóng cả web (đọc trong css/style.css qua biến --ui-zoom)
+  const SIZES = { s: 0.8, m: 0.9, l: 1 };
+  const size = SIZES[store.get('capylearn_size', 'm')] ? store.get('capylearn_size', 'm') : 'm';
+  document.documentElement.style.setProperty('--ui-zoom', SIZES[size]);
+
   // ---------- Từ điển Anh → Việt ----------
   const VI = {
     // chung
@@ -32,10 +37,18 @@
     'Progress': 'Tiến độ',
     'Saved': 'Đã lưu',
     'Settings': 'Cài đặt',
+    'Back': 'Quay lại',
+    'Account': 'Tài khoản',
+    'Expand sidebar': 'Mở rộng thanh bên',
+    'Collapse sidebar': 'Thu gọn thanh bên',
     'Theme': 'Giao diện',
     'Light': 'Sáng',
     'Dark': 'Tối',
     'Language': 'Ngôn ngữ',
+    'Display size': 'Cỡ hiển thị',
+    'Small': 'Nhỏ',
+    'Medium': 'Vừa',
+    'Large': 'Lớn',
     'Log out': 'Đăng xuất',
     '{n} words': '{n} từ',
     'days': 'ngày',
@@ -375,6 +388,13 @@
     document.documentElement.dataset.theme = v;
   }
 
+  function setSize(v) {
+    if (!SIZES[v]) return;
+    store.set('capylearn_size', v);
+    document.documentElement.style.setProperty('--ui-zoom', SIZES[v]);
+    window.dispatchEvent(new Event('resize')); // biểu đồ vẽ lại theo cỡ mới
+  }
+
   function setLang(v) {
     if (v === lang) return;
     store.set('capylearn_lang', v);
@@ -386,6 +406,11 @@
     lang,
     setTheme,
     setLang,
+    size: () => {
+      const z = parseFloat(document.documentElement.style.getPropertyValue('--ui-zoom'));
+      return Object.keys(SIZES).find((k) => SIZES[k] === z) || 'm';
+    },
+    setSize,
     months: MONTHS[lang] || MONTHS.en,
     translatePage,
   };

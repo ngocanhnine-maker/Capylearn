@@ -93,6 +93,20 @@
           </div>
         </div>
 
+        <div class="srow">
+          <svg class="srow__icon" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="27" cy="27" r="17" fill="#DDE5C4" stroke="#6E8A47" stroke-width="3.5"/>
+            <path d="M39.5 39.5 56 56" stroke="#7A4120" stroke-width="7" stroke-linecap="round"/>
+            <path d="M19 27h16M27 19v16" stroke="#6E8A47" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <span class="srow__label">Display size</span>
+          <div class="seg seg--3" role="group" aria-label="Display size">
+            <button type="button" data-size-set="s">Small</button>
+            <button type="button" data-size-set="m">Medium</button>
+            <button type="button" data-size-set="l">Large</button>
+          </div>
+        </div>
+
         <button type="button" class="srow srow--logout" id="logoutBtn">
           <svg class="srow__icon" viewBox="0 0 64 64" aria-hidden="true">
             <rect x="15" y="6" width="34" height="52" rx="3" fill="#B8693A" stroke="#7A4120" stroke-width="3"/>
@@ -142,6 +156,16 @@
       </div>
     </div>`;
 
+  // Các trang học dùng thanh bên thay cho thanh công cụ phía trên.
+  const sidebar = document.getElementById('siteSidebar');
+  if (sidebar) {
+    // sidebar.js dựng lại 2 nút này thành hàng "Tài khoản" / "Cài đặt"
+    const tools = document.createElement('div');
+    tools.className = 'side__tools';
+    tools.append(header.querySelector('.nav__user'), document.getElementById('settingsBtn'));
+    sidebar.append(header.querySelector('.logo'), tools);
+  }
+
   // ---------- Mobile menu ----------
   const toggle = header.querySelector('.nav-toggle');
   const nav = header.querySelector('.nav');
@@ -163,6 +187,8 @@
     else location.href = PARENT[page] || 'index.html';
   });
 
+  if (sidebar) header.remove();
+
   // ---------- Settings ----------
   document.body.insertAdjacentHTML('beforeend', settingsModal);
   const sBtn = document.getElementById('settingsBtn');
@@ -174,6 +200,12 @@
     const lang = prefs ? prefs.lang : 'en';
     modal.querySelectorAll('[data-theme-set]').forEach((b) => {
       const on = b.dataset.themeSet === theme;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    const size = prefs && prefs.size ? prefs.size() : 'm';
+    modal.querySelectorAll('[data-size-set]').forEach((b) => {
+      const on = b.dataset.sizeSet === size;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on);
     });
@@ -199,6 +231,8 @@
     const lg = e.target.closest('[data-lang-set]');
     if (th && prefs) { prefs.setTheme(th.dataset.themeSet); syncSeg(); }
     if (lg && prefs) prefs.setLang(lg.dataset.langSet);
+    const sz = e.target.closest('[data-size-set]');
+    if (sz && prefs) { prefs.setSize(sz.dataset.sizeSet); syncSeg(); }
   });
 
   document.getElementById('logoutBtn').addEventListener('click', () => {
