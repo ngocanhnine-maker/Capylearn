@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log in – CapyLearn</title>
   <script src="js/prefs.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/cloud.js"></script>
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,7 +63,7 @@
       <p class="auth-error" id="authError" role="alert"></p>
 
       <div class="auth-login-wrap">
-        <button type="submit" class="btn-login">
+        <button type="submit" class="btn-login" id="authSubmit">
           Log In
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 12h15M13 6l6 6-6 6"/>
@@ -80,7 +82,7 @@
         Continue as Guest
       </button>
 
-      <p class="auth-switch">Don’t have an account? <a href="#">Sign up</a></p>
+      <p class="auth-switch">Don’t have an account? <a href="signup.html">Sign up</a></p>
     </form>
   </main>
 

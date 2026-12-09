@@ -18,6 +18,8 @@
   }
 
   let user = readUser();
+  // Tài khoản Supabase: email gắn với đăng nhập, không sửa ở đây
+  const cloudLocked = () => typeof CapyCloud !== 'undefined' && CapyCloud.enabled && !isGuest();
   const isGuest = () => !user.email;
   // tài khoản cũ chưa có ngày bắt đầu → lấy hôm nay
   if (!user.createdAt) { user.createdAt = Date.now(); writeUser(user); }
@@ -93,6 +95,8 @@
     $('acNameInput').value = $('acName').textContent;
     $('acEmailField').hidden = isGuest();
     $('acEmailInput').value = user.email || '';
+    $('acEmailInput').readOnly = cloudLocked();
+    $('acEmailInput').title = cloudLocked() ? t('Email can’t be changed here.') : '';
     $('acEditError').textContent = '';
     edModal.showModal();
     $('acNameInput').focus();
@@ -106,7 +110,7 @@
       e.preventDefault(); $('acEditError').textContent = t('Please enter a valid email.'); return;
     }
     user.name = name;
-    if (!isGuest()) user.email = email.value.trim();
+    if (!isGuest() && !cloudLocked()) user.email = email.value.trim();
     writeUser(user);
     render();
     toast(t('Profile saved ✨'));
@@ -117,12 +121,16 @@
   $('acNotifBtn').addEventListener('click', () => toast(t('Notifications coming soon 🔔')));
 
   // ---------- Đăng xuất / Đăng nhập ----------
-  $('acLogout').addEventListener('click', () => {
+  $('acLogout').addEventListener('click', async () => {
     if (!isGuest()) {
-      try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+      if (typeof CapyCloud !== 'undefined') await CapyCloud.signOut();
+      else { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
     }
     location.href = 'login.html';
   });
+
+  // Dữ liệu từ máy chủ vừa về (trang không tự tải lại) → vẽ lại
+  document.addEventListener('capy:synced', () => { user = readUser(); render(); });
 
   render();
 })();

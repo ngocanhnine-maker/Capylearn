@@ -145,7 +145,50 @@ const CapyData = (function () {
       .filter(Boolean);
   }
 
+  // ---------- Thư viện bộ từ chung (tải từ Supabase qua cloud.js) ----------
+  const LIB_KEY = 'capylearn_library';    // bản lưu tạm thư viện từ máy chủ
+  const LIB_SEEN_KEY = 'capylearn_lib_seen'; // id bộ thư viện đã từng thêm (bộ đã xóa không tự hiện lại)
+  const LIB_FIELDS = ['name', 'category', 'icon', 'words', 'unit', 'parts', 'vocab'];
+
+  function getLibrary() {
+    try {
+      const list = JSON.parse(localStorage.getItem(LIB_KEY));
+      if (Array.isArray(list) && list.length) return list;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  // Cập nhật tên / từ vựng các bộ thư viện, thêm bộ mới; giữ tiến độ người dùng
+  function mergeLibrary(sets, lib) {
+    let seen;
+    try { seen = JSON.parse(localStorage.getItem(LIB_SEEN_KEY)); } catch (e) { /* ignore */ }
+    if (!Array.isArray(seen)) seen = DEFAULT_SETS.map((s) => s.id);
+    const seenSet = new Set(seen);
+    const byId = new Map(sets.map((s) => [s.id, s]));
+    let changed = false;
+    lib.forEach((l) => {
+      const s = byId.get(l.id);
+      if (s) {
+        LIB_FIELDS.forEach((f) => {
+          if (l[f] !== undefined && l[f] !== null && JSON.stringify(s[f]) !== JSON.stringify(l[f])) { s[f] = l[f]; changed = true; }
+        });
+      } else if (!seenSet.has(l.id)) {
+        sets.push({ ...l, progress: 0 });
+        changed = true;
+      }
+      if (!seenSet.has(l.id)) { seenSet.add(l.id); seen.push(l.id); changed = true; }
+    });
+    if (changed) {
+      try {
+        localStorage.setItem(LIB_SEEN_KEY, JSON.stringify(seen));
+        localStorage.setItem(KEY, JSON.stringify(sets));
+      } catch (e) { /* ignore */ }
+    }
+    return sets;
+  }
+
   function getSets() {
+    const lib = getLibrary();
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
@@ -157,10 +200,11 @@ const CapyData = (function () {
             localStorage.setItem(KEY, JSON.stringify(sets));
             localStorage.setItem(SAMPLE_MIGRATION_KEY, 'true');
           }
-          return sets;
+          return lib ? mergeLibrary(sets, lib) : sets;
         }
       }
     } catch (e) { /* ignore */ }
+    if (lib) return lib.map((s) => ({ ...s, progress: 0, vocab: s.vocab ? s.vocab.map((v) => ({ ...v })) : undefined }));
     return DEFAULT_SETS.map((s) => s.id === SAMPLE_SET.id ? copySample() : { ...s });
   }
 
@@ -335,5 +379,6 @@ const CapyData = (function () {
     getMood, markReviewedToday,
     getSaved, isSaved, toggleSaved, toggleFav,
     getWordStatus, setWordStatus,
+    DEFAULT_SETS,
   };
 })();

@@ -28,8 +28,19 @@ function saveUser(user) {
   try { localStorage.setItem('capylearn_user', JSON.stringify(user)); } catch (e) { /* ignore */ }
 }
 
-// Login (front-end only for now – no server yet)
-form.addEventListener('submit', (e) => {
+// ---------- Đăng nhập / Đăng ký ----------
+const cloud = typeof CapyCloud !== 'undefined' && CapyCloud.enabled ? CapyCloud : null;
+const submitBtn = document.getElementById('authSubmit');
+
+// Trang cũ dùng login.html#signup
+if (location.hash === '#signup') location.replace('signup.html');
+
+function goDashboard(email) {
+  showToast(t('Welcome back, {name}! 🐾', { name: email.split('@')[0] }));
+  setTimeout(() => (location.href = 'dashboard.html'), 900);
+}
+
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = form.email;
   form.querySelectorAll('.field').forEach((f) => f.classList.remove('is-invalid'));
@@ -48,13 +59,33 @@ form.addEventListener('submit', (e) => {
     return;
   }
 
-  saveUser({ email: email.value.trim(), guest: false });
-  showToast(t('Welcome back, {name}! 🐾', { name: email.value.split('@')[0] }));
-  setTimeout(() => (location.href = 'dashboard.html'), 900);
+  const addr = email.value.trim();
+
+  // Chưa nối cơ sở dữ liệu → đăng nhập trên máy như trước
+  if (!cloud) {
+    saveUser({ email: addr, guest: false });
+    goDashboard(addr);
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.classList.add('is-loading');
+  try {
+    await cloud.signIn(addr, pw.value);
+    goDashboard(addr);
+  } catch (err) {
+    errorEl.textContent = CapyCloud.errorText(err);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('is-loading');
+  }
 });
 
-document.getElementById('guestBtn').addEventListener('click', () => {
+document.getElementById('guestBtn').addEventListener('click', async () => {
+  // đang đăng nhập tài khoản thật thì thoát ra trước, không trộn dữ liệu
+  if (cloud) await cloud.signOut();
   saveUser({ guest: true });
   showToast(t('Hi Guest! Let’s learn together 🐾'));
   setTimeout(() => (location.href = 'dashboard.html'), 900);
 });
+

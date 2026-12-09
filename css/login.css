@@ -149,6 +149,7 @@
 .btn-login svg { width: 1.2em; height: 1.2em; transition: transform .25s; }
 .btn-login:hover { background: #96A275; transform: translateY(-2px); box-shadow: 0 6px 0 var(--line-strong); }
 .btn-login:hover svg { transform: translateX(5px); }
+.btn-login:disabled { opacity: .7; cursor: progress; transform: none; }
 .btn-login:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line-strong); }
 
 .auth-login-spark {
@@ -215,3 +216,27 @@
   .auth-login-spark { right: -14px; top: -32px; width: 28px; }
   .auth-switch { font-size: 1rem; }
 }
+
+/* ---------- Đăng ký: đã gửi email xác nhận ---------- */
+.auth-done[hidden], .auth-card[hidden] { display: none; }
+.auth-done__icon {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: .2rem auto 1rem;
+  border: 3px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--green-pale);
+  color: var(--brown);
+}
+.auth-done__icon svg { width: 44px; height: 44px; }
+.auth-done .auth-card__title { margin-bottom: .8rem; }
+.auth-done__text {
+  margin-bottom: 1.6rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: var(--brown-soft);
+}
+.auth-done__text strong { color: var(--brown); word-break: break-all; }
+.auth-done .btn-login { text-decoration: none; }

@@ -19,6 +19,7 @@
   // Trang "cha" để quay về khi không có lịch sử trình duyệt
   const PARENT = {
     login: 'index.html',
+    signup: 'login.html',
     dashboard: 'index.html',
     'vocab-sets': 'dashboard.html',
     practice: 'dashboard.html',
@@ -236,8 +237,9 @@
     if (sz && prefs) { prefs.setSize(sz.dataset.sizeSet); syncSeg(); }
   });
 
-  document.getElementById('logoutBtn').addEventListener('click', () => {
-    try { localStorage.removeItem('capylearn_user'); } catch (err) { /* ignore */ }
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    if (typeof CapyCloud !== 'undefined') await CapyCloud.signOut();
+    else { try { localStorage.removeItem('capylearn_user'); } catch (err) { /* ignore */ } }
     location.href = 'login.html';
   });
 })();
