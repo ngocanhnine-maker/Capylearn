@@ -9,6 +9,15 @@
    ========================================================== */
 (async function () {
   const $ = (id) => document.getElementById(id);
+  try { await main(); } catch (err) {
+    console.error('[admin]', err);
+    $('adGate').hidden = false;
+    $('adApp').hidden = true;
+    $('adGateTitle').textContent = t('Something went wrong');
+    $('adGateText').textContent = t('Try reloading the page (Cmd + Shift + R). If it keeps happening, tell the developer:') + '\n' + (err && err.message || err);
+  }
+
+  async function main() {
   const { escapeHtml: esc, fmtNum, dateKey, calcStreaks, ICONS } = CapyData;
   const DAY = 864e5;
   const AVATARS = ['avatar-coffee', 'logo-wink', 'capy-glasses', 'capy-reading', 'capy-sleep', 'capy-books'];
@@ -494,4 +503,5 @@
   renderPreview();
   const start = location.hash.slice(1);
   showTab(['overview', 'users', 'library', 'ann'].includes(start) ? start : 'overview');
+  }
 })();

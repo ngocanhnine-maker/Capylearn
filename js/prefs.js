@@ -481,6 +481,8 @@
     'This image can’t be opened. Try a JPG or PNG.': 'Không mở được ảnh này, thử ảnh JPG hoặc PNG nhé.',
     'Photo preview. Use arrow keys to move, plus and minus to zoom.': 'Xem trước ảnh. Dùng phím mũi tên để di chuyển, phím + và − để phóng to, thu nhỏ.',
     // trang quản trị
+    'Something went wrong': 'Có lỗi xảy ra',
+    'Try reloading the page (Cmd + Shift + R). If it keeps happening, tell the developer:': 'Thử tải lại trang (Cmd + Shift + R). Nếu vẫn bị, gửi dòng này cho người làm web:',
     'Admin – CapyLearn': 'Quản trị – CapyLearn',
     'Admin': 'Admin',
     'Manage the library, learners and announcements': 'Quản lý thư viện, người học và thông báo',

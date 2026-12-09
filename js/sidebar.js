@@ -25,7 +25,6 @@
     layers: '<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/>',
     chart: '<rect x="3" y="13" width="4" height="7" rx="1.2"/><rect x="10" y="8" width="4" height="12" rx="1.2"/><rect x="17" y="4" width="4" height="16" rx="1.2"/>',
     bookmark: '<path d="M6 3.5h12v17l-6-4.5-6 4.5z"/>',
-    shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4.5"/>',
   };
 
   const links = [
@@ -35,10 +34,7 @@
     { id: 'progress',   label: 'Progress',        href: 'progress.html',   icon: 'chart' },
     { id: 'saved',      label: 'Saved',           href: 'saved.html',      icon: 'bookmark' },
   ];
-  // Mục Admin chỉ hiện với tài khoản admin (vai trò do cloud.js lưu lại)
-  let isAdmin = false;
-  try { isAdmin = localStorage.getItem('capylearn_role') === 'admin'; } catch (e) { /* ignore */ }
-  if (isAdmin || page === 'admin') links.push({ id: 'admin', label: 'Admin', href: 'admin.html', icon: 'shield' });
+  // Trang admin không có trên menu: chỉ vào bằng cách gõ admin.html
 
   const tr0 = (k) => (window.t ? window.t(k) : k);
   const tools = el.querySelector('.side__tools');
