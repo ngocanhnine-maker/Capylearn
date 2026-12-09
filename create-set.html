@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create a new set – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/practice.css">
+  <link rel="stylesheet" href="css/create-set.css">
+</head>
+<body data-page="create-set" class="has-ground">
+
+  <header class="header" id="siteHeader"></header>
+
+  <div class="dash">
+    <aside class="side" id="siteSidebar"></aside>
+
+    <main class="main cs-main">
+      <!-- ===== Title ===== -->
+      <div class="cs-head">
+        <a href="saved.html" class="cs-back" id="csBack" aria-label="Quay lại">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </a>
+        <h1 class="hello__title"><span id="csTitle">Create a new set</span>
+          <svg class="hello__spark" viewBox="0 0 70 70" aria-hidden="true">
+            <path d="M14 22 L22 4 M30 34 L50 20 M38 58 L66 56" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </h1>
+      </div>
+      <p class="hello__sub cs-sub">Add words to start learning with CapyLearn. <img src="assets/icon-heart.png" alt="" class="hello__heart"></p>
+
+      <!-- ===== Input mode tabs ===== -->
+      <div class="cs-tabs" role="tablist" aria-label="Input mode">
+        <button type="button" class="cs-tab is-on" data-tab="manual" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+          Manual entry
+        </button>
+        <button type="button" class="cs-tab" data-tab="file" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+          Upload file (CSV/Excel)
+        </button>
+        <button type="button" class="cs-tab" data-tab="paste" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h8l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg>
+          Paste a list
+        </button>
+      </div>
+
+      <!-- ===== Name + topic ===== -->
+      <div class="cs-meta">
+        <label class="cs-field">
+          <span class="cs-field__label">Set name <b>*</b></span>
+          <input class="cs-input" id="csName" maxlength="60" placeholder="e.g. Finance Vocabulary" autocomplete="off">
+        </label>
+        <label class="cs-field">
+          <span class="cs-field__label">Topic</span>
+          <span class="cs-select">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.1 6.1a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></svg>
+            <select id="csTopic"></select>
+          </span>
+        </label>
+      </div>
+
+      <!-- ===== Manual entry ===== -->
+      <section class="cs-panel" data-panel="manual">
+        <div class="cs-table">
+          <div class="cs-thead" aria-hidden="true">
+            <span></span><span>Word</span><span>Meaning</span><span></span>
+          </div>
+          <ol class="cs-rows" id="csRows"></ol>
+          <div class="cs-table__foot">
+            <button type="button" class="cs-add" id="csAdd">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Add word
+            </button>
+            <span class="cs-count" id="csCount"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Upload file ===== -->
+      <section class="cs-panel" data-panel="file" hidden>
+        <label class="cs-drop" id="csDrop">
+          <input type="file" id="csFile" accept=".csv,.txt,.xlsx,.xls" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+          <span class="cs-drop__title">Drop a CSV or Excel file here, or click to choose</span>
+          <span class="cs-drop__hint">Column A: word · Column B: meaning</span>
+        </label>
+        <p class="cs-msg" id="csFileMsg" role="status"></p>
+      </section>
+
+      <!-- ===== Paste a list ===== -->
+      <section class="cs-panel" data-panel="paste" hidden>
+        <textarea class="cs-paste" id="csPaste" rows="8" placeholder="mitigate - giảm thiểu&#10;leverage - tận dụng&#10;fluctuate: dao động"></textarea>
+        <p class="cs-hint">One word per line. Separate the word and its meaning with a dash, tab, colon or comma.</p>
+        <div class="cs-table__foot">
+          <button type="button" class="cs-add" id="csPasteAdd">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add to list
+          </button>
+          <span class="cs-count" id="csPasteCount"></span>
+        </div>
+      </section>
+
+      <p class="cs-error" id="csError" role="alert"></p>
+
+      <div class="review-wrap cs-submit">
+        <button type="button" class="btn-review" id="csCreate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          <span id="csCreateLabel">Create set</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <img src="assets/deco-books-plant.png" alt="" class="cs-deco" aria-hidden="true">
+
+  <!-- Ground decoration -->
+  <div class="ground" aria-hidden="true">
+    <svg class="ground__hill" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 70 Q360 20 720 55 T1440 50 V120 H0 Z" fill="#D9DDB8"/>
+    </svg>
+    <svg class="grass grass--1" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--2" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--3" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/header.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/create-set.js"></script>
+</body>
+</html>

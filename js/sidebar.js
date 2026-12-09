@@ -13,6 +13,11 @@
   const el = document.getElementById('siteSidebar');
   if (!el) return;
   const page = document.body.dataset.page || '';
+  // trang con: tạo bộ → Đã lưu; chi tiết bộ → Đã lưu (bộ tự tạo) hoặc Bộ từ vựng
+  const setId = new URLSearchParams(location.search).get('id') || '';
+  const activeId = page === 'create-set' ? 'saved'
+    : page === 'set' ? (setId.startsWith('own-') ? 'saved' : 'vocab-sets')
+      : page;
 
   const icons = {
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/>',
@@ -27,13 +32,13 @@
     { id: 'vocab-sets', label: 'Vocabulary Sets', href: 'vocab-sets.html', icon: 'book' },
     { id: 'practice',   label: 'Practice',        href: 'practice.html',   icon: 'layers' },
     { id: 'progress',   label: 'Progress',        href: 'progress.html',   icon: 'chart' },
-    { id: 'saved',      label: 'Saved',           href: '#',               icon: 'bookmark' },
+    { id: 'saved',      label: 'Saved',           href: 'saved.html',      icon: 'bookmark' },
   ];
 
   el.innerHTML = `
     <nav class="side__nav">
       ${links.map((l) => `
-        <a href="${l.href}" class="side__link${l.id === page ? ' is-active' : ''}">
+        <a href="${l.href}" class="side__link${l.id === activeId ? ' is-active' : ''}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[l.icon]}</svg>
           ${l.label}
         </a>`).join('')}
@@ -64,7 +69,9 @@
       studying: {
         img: 'sticker-studying',
         href: 'vocab-sets.html',
-        text: tr('Still {n} words to learn. Keep going!', { n: CapyData.fmtNum(mood.n) }),
+        text: mood.reason === 'new'
+          ? tr('Let’s start your first lesson!')
+          : tr('Still {n} words to learn. Keep going!', { n: CapyData.fmtNum(mood.n) }),
       },
       done: {
         img: 'sticker-done',

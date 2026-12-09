@@ -3,7 +3,8 @@
    - Danh mục: tạo mới, đổi tên, xóa (lưu trong trình duyệt)
    - Bộ từ: tìm kiếm, lọc theo danh mục, tạo / sửa / xóa
    ========================================================== */
-const { ICONS, getCategories, saveCategories, getSets, saveSets, setMeta, splitName, escapeHtml } = CapyData;
+const { ICONS, getCategories, saveCategories, getSets, saveSets, setMeta, splitName, escapeHtml, isSaved, toggleSaved } = CapyData;
+const BOOKMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>';
 
 let cats = getCategories();
 let sets = getSets();
@@ -33,12 +34,13 @@ const persistSets = () => saveSets(sets);
 
 // ---------- Categories ----------
 function renderCats() {
-  const count = (id) => sets.filter((s) => s.category === id).length;
+  const lib = library();
+  const count = (id) => lib.filter((s) => s.category === id).length;
   const ids = new Set(cats.map((c) => c.id));
-  const uncategorized = sets.filter((s) => !ids.has(s.category)).length;
+  const uncategorized = lib.filter((s) => !ids.has(s.category)).length;
 
   const rows = [
-    { id: 'all', label: 'All Sets', icon: 'all', n: sets.length, fixed: true },
+    { id: 'all', label: 'All Sets', icon: 'all', n: lib.length, fixed: true },
     ...cats.map((c) => ({ ...c, n: count(c.id) })),
   ];
   if (uncategorized) rows.push({ id: 'none', label: 'Uncategorized', icon: 'none', n: uncategorized, fixed: true });
@@ -128,6 +130,9 @@ catDeleteBtn.addEventListener('click', () => {
 });
 
 // ---------- Sets ----------
+// Thư viện chỉ gồm bộ có sẵn; bộ tự tạo (own) nằm ở trang Đã lưu
+const library = () => sets.filter((s) => !s.own);
+
 function inActiveCat(s) {
   if (activeCat === 'all') return true;
   if (activeCat === 'none') return !cats.some((c) => c.id === s.category);
@@ -136,7 +141,7 @@ function inActiveCat(s) {
 
 function renderSets() {
   const q = query.trim().toLowerCase();
-  const list = sets.filter((s) => inActiveCat(s) && (!q || s.name.toLowerCase().includes(q)));
+  const list = library().filter((s) => inActiveCat(s) && (!q || s.name.toLowerCase().includes(q)));
 
   empty.hidden = list.length > 0;
   grid.innerHTML = list.map((s, i) => {
@@ -155,6 +160,7 @@ function renderSets() {
         <div class="bar"><div class="bar__fill" data-w="${s.progress}"></div></div>
         <span class="vcard__pct">${s.progress}%</span>
       </div>
+      <button type="button" class="vbook${isSaved(s.id) ? ' is-on' : ''}" data-act="save" aria-pressed="${isSaved(s.id)}" aria-label="${escapeHtml(t('Save'))}" title="${escapeHtml(t('Save'))}">${BOOKMARK}</button>
       <button type="button" class="more" aria-label="Tùy chọn">···</button>
     </li>`;
   }).join('');
@@ -190,6 +196,13 @@ grid.addEventListener('click', (e) => {
   if (act) {
     e.stopPropagation();
     closeMenus();
+    if (act.dataset.act === 'save') {
+      const on = toggleSaved(id);
+      act.classList.toggle('is-on', on);
+      act.setAttribute('aria-pressed', on);
+      act.classList.remove('pop'); void act.offsetWidth; act.classList.add('pop');
+      return;
+    }
     if (act.dataset.act === 'edit') openModal(id);
     if (act.dataset.act === 'delete') {
       const s = sets.find((x) => x.id === id);
@@ -204,7 +217,7 @@ grid.addEventListener('click', (e) => {
   }
 
   // Bấm vào thẻ: sau này mở trang học flashcard của bộ từ này
-  location.href = `#set-${id}`;
+  location.href = `set.html?id=${encodeURIComponent(id)}`;
 });
 
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) closeMenus(); });
@@ -239,7 +252,6 @@ function openModal(id = null) {
   nameInput.focus();
 }
 
-document.getElementById('createBtn').addEventListener('click', () => openModal());
 document.getElementById('cancelBtn').addEventListener('click', () => modal.close());
 
 form.addEventListener('submit', (e) => {

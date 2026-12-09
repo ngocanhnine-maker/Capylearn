@@ -12,7 +12,14 @@
 })();
 
 // ---------- Dữ liệu mẫu ----------
-const VOCAB_SETS = CapyData.getSets().slice(0, 4);
+// Tiến độ từ vựng: chỉ các bộ từ đã lưu (mới lưu trước), tối đa 5 bộ
+const ALL_SETS = CapyData.getSets();
+const SAVED_SETS = CapyData.getSaved()
+  .filter((x) => x.type === 'set')
+  .map((x) => ALL_SETS.find((s) => s.id === x.id))
+  .filter(Boolean);
+const MAX_SHOWN = 5;
+const VOCAB_SETS = SAVED_SETS.slice(0, MAX_SHOWN);
 
 // Số buổi học mỗi ngày (dùng chung, xem js/data.js)
 const STUDY_LOG = CapyData.getStudyLog();
@@ -76,16 +83,33 @@ renderMonth();
 
 // ---------- Tiến độ bộ từ ----------
 const list = document.getElementById('setList');
-list.innerHTML = VOCAB_SETS.map((s) => `
-  <li class="set" onclick="location.href='vocab-sets.html'">
+list.innerHTML = VOCAB_SETS.map((s) => {
+  const nm = CapyData.splitName(s.name);
+  return `
+  <li class="set" onclick="location.href='set.html?id=${encodeURIComponent(s.id)}'">
     <img src="${s.icon}" alt="" class="set__icon">
     <div>
-      <p class="set__name" data-no-i18n>${CapyData.escapeHtml(s.name)}</p>
+      ${nm.tag ? `<span class="set__tag" data-no-i18n>${CapyData.escapeHtml(nm.tag)}</span>` : ''}
+      <p class="set__name" data-no-i18n>${CapyData.escapeHtml(nm.title)}</p>
       <p class="set__count">${CapyData.setMeta(s)}</p>
     </div>
     <div class="bar"><div class="bar__fill" data-w="${s.progress}"></div></div>
     <span class="set__pct">${s.progress}%</span>
-  </li>`).join('');
+  </li>`;
+}).join('');
+
+if (!SAVED_SETS.length) {
+  // chưa lưu bộ nào
+  list.innerHTML = `
+    <li class="sets-empty">
+      <p class="sets-empty__title">${t('No saved sets yet')}</p>
+      <p class="sets-empty__text">${t('Save a vocabulary set to track its progress here.')}</p>
+      <a href="vocab-sets.html" class="sets-empty__btn">${t('Browse vocabulary sets')}</a>
+    </li>`;
+} else if (SAVED_SETS.length > MAX_SHOWN) {
+  list.insertAdjacentHTML('beforeend', `
+    <li><a href="saved.html" class="sets-more">${t('See all {n} saved sets', { n: SAVED_SETS.length })} →</a></li>`);
+}
 
 requestAnimationFrame(() =>
   setTimeout(() => list.querySelectorAll('.bar__fill').forEach((b) => (b.style.width = b.dataset.w + '%')), 100)

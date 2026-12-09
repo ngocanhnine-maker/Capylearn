@@ -72,14 +72,98 @@
           </div>
         </section>
 
-        <!-- ===== Learn new ===== -->
-        <section class="card">
+        <!-- ===== Create a test ===== -->
+        <section class="card qz">
           <h2 class="card__label card__label--big">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
-            Learn New Set
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9z"/><path d="m8.5 12 2 2 4-4"/><path d="M9 17h6"/></svg>
+            Create a Test
           </h2>
-          <p class="learn-intro">Choose a vocabulary set to start learning.</p>
-          <ul class="learn" id="learnList"></ul>
+
+          <!-- dạng bài: chọn được nhiều -->
+          <div class="qz-sec">
+            <span class="qz-h">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+              Choose question types
+            </span>
+            <div class="qz-types" id="qzTypes" role="group" aria-label="Question types">
+              <button type="button" class="qz-type is-on" data-type="choice" aria-pressed="true">
+                <span class="qz-type__check" aria-hidden="true"></span>
+                <img src="assets/qt-choice.png" alt="">
+                <span class="qz-type__name">Multiple choice</span>
+              </button>
+              <button type="button" class="qz-type" data-type="fill" aria-pressed="false">
+                <span class="qz-type__check" aria-hidden="true"></span>
+                <img src="assets/qt-fill.png" alt="">
+                <span class="qz-type__name">Fill in the word</span>
+              </button>
+              <button type="button" class="qz-type" data-type="flashcard" aria-pressed="false">
+                <span class="qz-type__check" aria-hidden="true"></span>
+                <img src="assets/qt-flash.png" alt="">
+                <span class="qz-type__name">Flashcard</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- bộ từ: chọn nhiều -->
+          <div class="qz-sec">
+            <span class="qz-h">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.5 4.8 6 4.5 3 5.2v13.3c3-.7 6.5-.4 9 1.3 2.5-1.7 6-2 9-1.3V5.2c-3-.7-6.5-.4-9 1.3z"/><path d="M12 6.5v13.3"/></svg>
+              Choose sets
+            </span>
+            <div class="qz-dd" id="qzDD">
+              <button type="button" class="qz-dd__btn" id="qzDDBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="qz-dd__text is-placeholder" id="qzDDText">Choose one or more sets...</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="qz-dd__menu" id="qzDDMenu" hidden>
+                <ul class="qz-dd__list" id="qzSetList" role="listbox" aria-multiselectable="true"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- số câu + thời gian -->
+          <div class="qz-row">
+            <label class="qz-sec">
+              <span class="qz-h">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg>
+                Number of questions
+              </span>
+              <select class="qz-select" id="qzCount"></select>
+            </label>
+            <span class="qz-divider" aria-hidden="true"></span>
+            <label class="qz-sec">
+              <span class="qz-h">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                Time limit
+              </span>
+              <select class="qz-select" id="qzTime"></select>
+            </label>
+          </div>
+
+          <!-- tùy chọn khác -->
+          <div class="qz-sec">
+            <span class="qz-h">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+              More options
+            </span>
+            <div class="qz-checks">
+              <label class="qz-check"><input type="checkbox" id="qzShuffle" checked><span class="qz-check__box" aria-hidden="true"></span>Shuffle questions</label>
+              <span class="qz-divider" aria-hidden="true"></span>
+              <label class="qz-check"><input type="checkbox" id="qzShowAns"><span class="qz-check__box" aria-hidden="true"></span>Show answers after finishing</label>
+            </div>
+          </div>
+
+          <p class="qz-error" id="qzError" role="alert"></p>
+
+          <div class="review-wrap">
+            <button type="button" class="btn-review" id="createQuiz">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 3.5 11.6 8 16 9.5l-4.4 1.5L10 15.5 8.4 11 4 9.5 8.4 8z"/><path d="M17.5 13.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+              <span id="quizLabel">Create Test</span>
+            </button>
+            <svg class="review-spark" viewBox="0 0 70 70" aria-hidden="true">
+              <path d="M10 6 L18 24 M30 24 L50 16 M30 44 L52 46" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
         </section>
       </div>
     </main>

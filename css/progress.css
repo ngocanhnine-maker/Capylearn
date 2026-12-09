@@ -1,7 +1,5 @@
 /* ===================== CapyLearn – Progress ===================== */
 :root {
-  --paper: #F4E4CF;
-  --paper-edge: #E7D0B3;
   --bar: #B8C78E;
   --bar-peak: #6E8A47;
   --trend: #6E8A47;
@@ -12,8 +10,6 @@
   --rs-later: #D2DDAE;
 }
 :root[data-theme="dark"] {
-  --paper: #3B2F25;
-  --paper-edge: #50402F;
   --bar: #5E6F44;
   --bar-peak: #A3BC72;
   --trend: #A3BC72;
@@ -26,7 +22,7 @@
 
 .pg-main { padding-bottom: 3rem; }
 
-/* ---------- Title strips (paper look) ---------- */
+/* ---------- Title (same as other pages) ---------- */
 .pg-top {
   display: flex;
   align-items: flex-end;
@@ -35,46 +31,12 @@
 }
 .pg-top__left { flex: 1; min-width: 0; }
 
-.paper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: .7rem;
-  background: var(--paper);
-  border-bottom: 2px solid var(--paper-edge);
-  box-shadow: 0 3px 8px rgba(90, 50, 33, .08);
-  clip-path: polygon(0 6%, 3% 0, 97% 4%, 100% 0, 99% 94%, 96% 100%, 4% 96%, 1% 100%);
-}
-.paper--title {
-  padding: .3rem 2.4rem .5rem 1.8rem;
-  transform: rotate(-1.2deg);
-  font-family: var(--font-hand);
-  font-style: italic;
-  font-weight: 700;
-  font-size: clamp(2.4rem, 4vw, 3.5rem);
-  line-height: 1.15;
-  clip-path: none;
-  border-radius: 6px 14px 8px 12px;
-}
-.paper--title .hello__spark { right: -70px; top: -14px; }
-.paper--sub {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  margin: .5rem 0 0 1.2rem;
-  padding: .45rem 1.4rem;
-  transform: rotate(-.8deg);
-  font-family: var(--font-hand);
-  font-style: italic;
-  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
-}
-
 /* ---------- Stat cards ---------- */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.2rem;
-  margin-top: 1.6rem;
+  margin-top: 1.8rem;
   max-width: 900px;
 }
 .stat {
@@ -82,12 +44,12 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.3rem;
-  background: var(--paper);
-  border-radius: 22px;
-  box-shadow: 0 4px 10px rgba(90, 50, 33, .1);
+  background: var(--card-bg);
+  border: 1.5px solid var(--soft-border);
+  border-radius: 26px;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
 }
-.stat:nth-child(2) { transform: rotate(.5deg); }
-.stat:nth-child(3) { transform: rotate(-.4deg); }
+.stat:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 8px 18px rgba(90, 50, 33, .08); }
 .stat__icon { width: 52px; flex-shrink: 0; }
 .stat__num {
   font-family: var(--font-hand);
@@ -105,7 +67,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 2.6rem 1.6rem;
-  margin-top: 2.6rem;
+  margin-top: 3.4rem;
 }
 .pg-card { padding-top: 3rem; }
 .pg-card--wide { grid-column: 1 / -1; }
@@ -219,11 +181,9 @@
 @media (max-width: 900px) {
   .pg-top { flex-direction: column-reverse; align-items: stretch; }
   .pg-capy { width: 100%; max-width: 360px; align-self: center; }
-  .paper--title .hello__spark { right: -46px; width: 34px; }
 }
 @media (max-width: 560px) {
   .stats { grid-template-columns: 1fr; gap: .8rem; }
-  .stat { transform: none !important; }
   .chart { height: 210px; }
   .donut { width: 170px; height: 170px; }
   .donut-wrap { justify-content: center; }

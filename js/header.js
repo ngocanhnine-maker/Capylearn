@@ -23,6 +23,9 @@
     'vocab-sets': 'dashboard.html',
     practice: 'dashboard.html',
     progress: 'dashboard.html',
+    saved: 'dashboard.html',
+    'create-set': 'saved.html',
+    set: 'vocab-sets.html',
   };
 
   const links = [

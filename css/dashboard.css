@@ -315,7 +315,7 @@
 
 .set {
   display: grid;
-  grid-template-columns: 72px 1fr minmax(90px, 1.2fr) 56px;
+  grid-template-columns: 64px minmax(0, 1.7fr) minmax(70px, 1fr) 52px;
   align-items: center;
   gap: 1.2rem;
   padding: .8rem 1.4rem .8rem 1rem;
@@ -346,6 +346,45 @@
   transition: width 1s cubic-bezier(.2, .8, .2, 1);
 }
 .set__pct { font-family: var(--font-hand); font-weight: 600; font-size: 1.35rem; text-align: right; }
+
+/* nhãn nhỏ "IELTS", "A1"... phía trên tên bộ */
+.set__tag {
+  display: inline-block;
+  padding: 0 .55rem;
+  background: var(--green-pale);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: .75rem;
+  color: var(--brown-soft);
+}
+
+/* tiến độ từ vựng: trạng thái trống + xem thêm */
+.sets-empty { text-align: center; padding: 1.4rem 1rem .6rem; }
+.sets-empty__title { font-family: var(--font-hand); font-weight: 700; font-size: 1.35rem; }
+.sets-empty__text { color: var(--brown-soft); margin-top: .3rem; }
+.sets-empty__btn {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: .6rem 1.4rem;
+  background: #88A05E;
+  color: #FFFDF8;
+  border-radius: 999px;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-weight: 600;
+  box-shadow: 0 3px 0 #657846;
+}
+.sets-empty__btn:hover { background: #7A9152; }
+.sets-more {
+  display: block;
+  text-align: center;
+  padding: .4rem;
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1280px) {

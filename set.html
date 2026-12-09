@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vocabulary set – CapyLearn</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/saved.css">
+  <link rel="stylesheet" href="css/create-set.css">
+  <link rel="stylesheet" href="css/set.css">
+</head>
+<body data-page="set" class="has-ground">
+
+  <header class="header" id="siteHeader"></header>
+
+  <div class="dash">
+    <aside class="side" id="siteSidebar"></aside>
+
+    <main class="main st-main">
+      <!-- ===== Title ===== -->
+      <div class="cs-head">
+        <a href="vocab-sets.html" class="cs-back" id="stBack" aria-label="Quay lại">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+        </a>
+        <h1 class="hello__title st-title"><span id="stName" data-no-i18n></span>
+          <svg class="hello__spark" viewBox="0 0 70 70" aria-hidden="true">
+            <path d="M14 22 L22 4 M30 34 L50 20 M38 58 L66 56" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </h1>
+      </div>
+      <p class="hello__sub cs-sub"><span id="stSub"></span> <img src="assets/icon-heart.png" alt="" class="hello__heart"></p>
+
+      <!-- ===== Stats + actions ===== -->
+      <div class="st-top">
+        <div class="st-stats">
+          <div class="st-stat">
+            <span class="st-stat__icon st-stat__icon--new">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-3.5-2.5-6-7-6 0 3.5 2.5 6 7 6z"/><path d="M12 13c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z"/></svg>
+            </span>
+            <div><p class="st-stat__num" id="stNew">0</p><p class="st-stat__label">new words</p></div>
+          </div>
+          <div class="st-stat">
+            <span class="st-stat__icon st-stat__icon--learning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.5C9.5 4.8 6 4.5 3 5.2v13.3c3-.7 6.5-.4 9 1.3 2.5-1.7 6-2 9-1.3V5.2c-3-.7-6.5-.4-9 1.3z"/><path d="M12 6.5v13.3"/></svg>
+            </span>
+            <div><p class="st-stat__num" id="stLearning">0</p><p class="st-stat__label">learning</p></div>
+          </div>
+          <div class="st-stat">
+            <span class="st-stat__icon st-stat__icon--mastered">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </span>
+            <div><p class="st-stat__num" id="stMastered">0</p><p class="st-stat__label">mastered</p></div>
+          </div>
+        </div>
+
+        <div class="st-actions">
+          <div class="review-wrap st-start-wrap">
+            <button type="button" class="st-btn st-btn--primary" id="stStart">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+              Start learning
+            </button>
+            <svg class="st-spark" viewBox="0 0 70 70" aria-hidden="true"><path d="M10 6 L18 24 M30 24 L50 16 M30 44 L52 46" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+          </div>
+          <button type="button" class="st-btn" id="stReview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>
+            Review
+          </button>
+          <a class="st-btn" id="stEdit" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+            Edit
+          </a>
+          <button type="button" class="st-btn" id="stSave" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>
+            <span id="stSaveLabel">Save set</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Search + filters ===== -->
+      <div class="st-bar">
+        <label class="search st-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+          <input type="search" id="stSearch" placeholder="Search words in this set..." autocomplete="off">
+        </label>
+        <div class="chips" role="tablist" aria-label="Filter">
+          <button type="button" class="chip is-on" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="chip" data-filter="new" role="tab" aria-selected="false">New</button>
+          <button type="button" class="chip" data-filter="learning" role="tab" aria-selected="false">Learning</button>
+          <button type="button" class="chip" data-filter="mastered" role="tab" aria-selected="false">Mastered</button>
+          <button type="button" class="chip" data-filter="saved" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.5-6 4.5z"/></svg>
+            Saved
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Word table ===== -->
+      <div class="st-table" id="stTable">
+        <div class="st-thead" aria-hidden="true">
+          <span></span><span>Word</span><span class="st-col-pron">Pronunciation</span><span>Meaning</span><span>Status</span><span></span>
+        </div>
+        <ul class="st-rows" id="stRows"></ul>
+      </div>
+
+      <div class="sv-empty" id="stEmpty" hidden>
+        <img src="assets/deco-books-plant.png" alt="">
+        <p class="sv-empty__title" id="stEmptyTitle"></p>
+        <p class="sv-empty__text" id="stEmptyText"></p>
+        <a href="create-set.html" class="btn-browse" id="stEmptyBtn" hidden></a>
+      </div>
+    </main>
+  </div>
+
+  <!-- Ground decoration -->
+  <div class="ground" aria-hidden="true">
+    <svg class="ground__hill" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 70 Q360 20 720 55 T1440 50 V120 H0 Z" fill="#D9DDB8"/>
+    </svg>
+    <svg class="grass grass--1" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--2" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="grass grass--3" viewBox="0 0 30 24"><path d="M5 22 Q4 12 2 6 M15 22 V2 M25 22 Q26 12 28 6" stroke="#8E9A68" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    <svg class="bush bush--right" viewBox="0 0 240 160">
+      <path d="M240 160 V40 Q220 0 170 18 Q130 -6 100 40 Q50 40 40 90 Q0 100 0 160 Z" fill="#B3BC86" stroke="#5A3221" stroke-width="4"/>
+      <g class="flower" transform="translate(190 70)"><circle r="9" cx="0" cy="-11" fill="#fff"/><circle r="9" cx="10" cy="-3" fill="#fff"/><circle r="9" cx="6" cy="9" fill="#fff"/><circle r="9" cx="-6" cy="9" fill="#fff"/><circle r="9" cx="-10" cy="-3" fill="#fff"/><circle r="6" fill="#F5B84C"/></g>
+    </svg>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/header.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/set.js"></script>
+</body>
+</html>

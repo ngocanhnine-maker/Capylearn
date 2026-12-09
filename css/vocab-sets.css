@@ -211,7 +211,28 @@
   to   { opacity: 1; transform: none; }
 }
 
-.vcard__top { display: flex; align-items: flex-start; gap: 1rem; padding-right: 1.6rem; }
+.vcard__top { display: flex; align-items: flex-start; gap: 1rem; padding-right: 3.6rem; }
+.vbook {
+  position: absolute;
+  top: .55rem;
+  right: 3.1rem;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--brown-soft);
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.vbook svg { width: 21px; height: 21px; }
+.vbook:hover { background: rgba(90, 50, 33, .08); color: var(--brown); }
+.vbook.is-on { color: #6E8A47; }
+.vbook.is-on svg { fill: currentColor; }
+.vbook.pop { animation: book-pop .35s ease; }
+@keyframes book-pop { 40% { transform: scale(1.3); } }
 .vcard__icon { width: 66px; height: auto; flex-shrink: 0; }
 .vcard__name {
   font-family: var(--font-hand);

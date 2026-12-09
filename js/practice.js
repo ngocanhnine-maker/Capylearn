@@ -8,7 +8,6 @@
   const dueEmpty = document.getElementById('dueEmpty');
   const startBtn = document.getElementById('startReview');
   const reviewLabel = document.getElementById('reviewLabel');
-  const learnList = document.getElementById('learnList');
   const toast = document.getElementById('toast');
 
   function showToast(msg) {
@@ -80,29 +79,123 @@
     }
   });
 
-  // ---------- Learn new set ----------
-  const chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
+  // ---------- Create a test ----------
+  // dạng bài (chọn nhiều) · bộ từ (chọn nhiều, từ các bộ đã lưu) · số câu · thời gian · tùy chọn
+  const allSets = getSets();
+  const savedSets = CapyData.getSaved()
+    .filter((x) => x.type === 'set')
+    .map((x) => allSets.find((s) => s.id === x.id))
+    .filter(Boolean);
+  const qzErr = document.getElementById('qzError');
+  const quizBtn = document.getElementById('createQuiz');
+  const quizLabel = document.getElementById('quizLabel');
+  const chosen = new Set();
 
-  learnList.innerHTML = getSets().slice(0, 4).map((s) => `
-    <li><a href="#learn-${s.id}" class="learn-item" data-name="${escapeHtml(s.name)}">
-      <img src="${s.icon}" alt="" class="learn-item__icon">
-      <div>
-        <p class="learn-item__name" data-no-i18n>${escapeHtml(s.name)}</p>
-        <p class="learn-item__count">${CapyData.setMeta(s)}</p>
-      </div>
-      ${chevron}
-    </a></li>`).join('') + `
-    <li><a href="vocab-sets.html" class="learn-item">
-      <span class="browse-icon">...</span>
-      <p class="learn-item__name">Browse All Sets</p>
-      ${chevron}
-    </a></li>`;
+  // --- dạng bài ---
+  const typeBtns = [...document.querySelectorAll('.qz-type')];
+  const selectedTypes = () => typeBtns.filter((b) => b.classList.contains('is-on')).map((b) => b.dataset.type);
+  typeBtns.forEach((b) => b.addEventListener('click', () => {
+    const on = !b.classList.contains('is-on');
+    if (!on && selectedTypes().length === 1) {          // luôn giữ ít nhất 1 dạng
+      b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      qzErr.textContent = t('Pick at least one question type.');
+      return;
+    }
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on);
+    qzErr.textContent = '';
+  }));
 
-  learnList.addEventListener('click', (e) => {
-    const a = e.target.closest('.learn-item[data-name]');
-    if (!a) return;
-    e.preventDefault();
-    // TODO: chuyển sang trang học flashcard khi có
-    showToast(t('Learning “{name}” – flashcards coming soon 🐾', { name: a.dataset.name }));
+  // --- chọn bộ từ (dropdown nhiều lựa chọn) ---
+  const dd = document.getElementById('qzDD');
+  const ddBtn = document.getElementById('qzDDBtn');
+  const ddMenu = document.getElementById('qzDDMenu');
+  const ddText = document.getElementById('qzDDText');
+  const setList = document.getElementById('qzSetList');
+  const tick = '<span class="qz-dd__box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>';
+
+  setList.innerHTML = savedSets.length
+    ? savedSets.map((s) => `
+        <li class="qz-dd__item" role="option" aria-selected="false" data-id="${s.id}" tabindex="0">
+          ${tick}
+          <img src="${s.icon}" alt="">
+          <span class="qz-dd__name" data-no-i18n>${escapeHtml(s.name)}</span>
+          <span class="qz-dd__meta">${t('{n} words', { n: s.words })}</span>
+        </li>`).join('')
+    : `<li class="qz-dd__empty">${t('Save some vocabulary sets first, then build a test from them.')}
+         <a href="vocab-sets.html">${t('Browse vocabulary sets')} →</a></li>`;
+
+  function openDD(open) {
+    ddMenu.hidden = !open;
+    ddBtn.setAttribute('aria-expanded', open);
+    dd.classList.toggle('is-open', open);
+  }
+  ddBtn.addEventListener('click', (e) => { e.stopPropagation(); openDD(ddMenu.hidden); });
+  document.addEventListener('click', (e) => { if (!dd.contains(e.target)) openDD(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openDD(false); });
+
+  function toggleSet(li) {
+    const id = li.dataset.id;
+    if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
+    li.classList.toggle('is-on', chosen.has(id));
+    li.setAttribute('aria-selected', chosen.has(id));
+    qzErr.textContent = '';
+    updateQuiz();
+  }
+  setList.addEventListener('click', (e) => { const li = e.target.closest('.qz-dd__item'); if (li) toggleSet(li); });
+  setList.addEventListener('keydown', (e) => {
+    const li = e.target.closest('.qz-dd__item');
+    if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleSet(li); }
   });
+
+  // --- số câu & thời gian ---
+  const countSel = document.getElementById('qzCount');
+  const timeSel = document.getElementById('qzTime');
+  countSel.innerHTML = [10, 20, 30, 50].map((n) => `<option value="${n}">${t('{n} questions', { n })}</option>`).join('');
+  timeSel.innerHTML = [0, 5, 10, 15, 20, 30].map((m) =>
+    `<option value="${m}"${m === 5 ? ' selected' : ''}>${m ? t('{n} minutes', { n: m }) : t('No time limit')}</option>`).join('');
+
+  function selectedSets() { return allSets.filter((s) => chosen.has(s.id)); }
+
+  function updateQuiz() {
+    const sel = selectedSets();
+    const words = sel.reduce((sum, s) => sum + s.words, 0);
+    // tóm tắt trên nút dropdown
+    ddText.classList.toggle('is-placeholder', !sel.length);
+    ddText.textContent = !sel.length ? t('Choose one or more sets...')
+      : sel.length === 1 ? sel[0].name
+        : t('{n} sets selected', { n: sel.length });
+    // không cho chọn nhiều câu hơn số từ đang có
+    [...countSel.options].forEach((o) => (o.disabled = sel.length > 0 && words > 0 && +o.value > Math.max(words, 10)));
+    if (countSel.selectedOptions[0] && countSel.selectedOptions[0].disabled) countSel.value = '10';
+    const n = Math.min(+countSel.value, words || +countSel.value);
+    quizLabel.textContent = sel.length && words ? t('Create Test ({n} questions)', { n }) : t('Create Test');
+  }
+  countSel.addEventListener('change', updateQuiz);
+
+  quizBtn.addEventListener('click', () => {
+    const sel = selectedSets();
+    const words = sel.reduce((sum, s) => sum + s.words, 0);
+    if (!sel.length) { qzErr.textContent = t('Choose at least one vocabulary set.'); openDD(true); return; }
+    if (!words) { qzErr.textContent = t('These sets have no words yet'); return; }
+    const test = {
+      id: 'test-' + Date.now(),
+      types: selectedTypes(),
+      sets: sel.map((s) => s.id),
+      count: Math.min(+countSel.value, words),
+      minutes: +timeSel.value,
+      shuffle: document.getElementById('qzShuffle').checked,
+      showAnswers: document.getElementById('qzShowAns').checked,
+      createdAt: Date.now(),
+    };
+    try {
+      const list = JSON.parse(localStorage.getItem('capylearn_tests') || '[]');
+      list.unshift(test);
+      localStorage.setItem('capylearn_tests', JSON.stringify(list));
+    } catch (err) { /* ignore */ }
+    // TODO: mở trang làm bài kiểm tra khi có
+    showToast(t('Test created: {n} questions – test mode coming soon 🐾', { n: test.count }));
+  });
+
+  updateQuiz();
 })();

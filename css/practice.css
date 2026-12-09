@@ -181,6 +181,201 @@
   padding-bottom: 8px;
 }
 
+/* ---------- Create a test ---------- */
+.quiz-sets { max-height: 330px; overflow-y: auto; padding: 2px 4px 2px 0; }
+.quiz-item { grid-template-columns: 64px 1fr 34px; cursor: pointer; }
+.quiz-item:hover { transform: none; }
+.quiz-item.is-checked { background: rgba(214, 220, 182, .35); border-color: var(--green); }
+.set-tag {
+  display: inline-block;
+  padding: 0 .55rem;
+  background: var(--green-pale);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: .75rem;
+  color: var(--brown-soft);
+}
+
+.quiz-opts { display: flex; flex-direction: column; gap: .8rem; margin-top: 1.3rem; }
+.quiz-opts[hidden] { display: none; }
+.quiz-opt { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.quiz-opt__label { font-family: var(--font-hand); font-style: italic; font-weight: 600; font-size: 1.15rem; }
+.seg.seg--sm { width: auto; }
+.seg.seg--sm button { height: 40px; padding: 0 1rem; font-size: 1rem; }
+.seg.seg--sm button:disabled { opacity: .35; cursor: not-allowed; }
+
+.quiz-empty { text-align: center; padding: 1.2rem 1rem; color: var(--brown-soft); }
+.quiz-empty__btn {
+  display: inline-block;
+  margin-top: .9rem;
+  padding: .6rem 1.4rem;
+  background: #88A05E;
+  color: #FFFDF8;
+  border-radius: 999px;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-weight: 600;
+  box-shadow: 0 3px 0 #657846;
+}
+
+/* ---------- Create a test (v2) ---------- */
+.qz { display: flex; flex-direction: column; gap: 1.1rem; }
+.qz-sec { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.qz-h {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.qz-h svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+/* dạng bài */
+.qz-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.qz-type {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: 1.1rem .5rem .9rem;
+  border: 2px solid var(--soft-border);
+  border-radius: 18px;
+  background: var(--card-bg);
+  color: var(--brown);
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+}
+.qz-type img { height: 62px; width: auto; transition: transform .2s; }
+.qz-type__name { font-family: var(--font-hand); font-style: italic; font-weight: 600; font-size: 1.1rem; }
+.qz-type:hover { border-color: var(--green); }
+.qz-type:hover img { transform: scale(1.06) rotate(-2deg); }
+.qz-type.is-on { border-color: #88A05E; background: rgba(214, 220, 182, .45); }
+.qz-type__check {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--soft-border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.qz-type.is-on .qz-type__check {
+  border-color: #88A05E;
+  background: #88A05E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4L18 8'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.qz-type:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.qz-type.shake { animation: huff .4s ease; }
+
+/* dropdown chọn bộ từ */
+.qz-dd { position: relative; }
+.qz-dd__btn, .qz-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  width: 100%;
+  height: 48px;
+  padding: 0 1.1rem;
+  border: 1.5px solid var(--soft-border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--brown);
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+}
+.qz-dd__btn svg { width: 20px; height: 20px; flex-shrink: 0; transition: transform .2s; }
+.qz-dd.is-open .qz-dd__btn { border-color: var(--green); }
+.qz-dd.is-open .qz-dd__btn svg { transform: rotate(180deg); }
+.qz-dd__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qz-dd__text.is-placeholder { color: var(--brown-soft); }
+.qz-dd__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: .4rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 26px rgba(90, 50, 33, .16);
+}
+.qz-dd__list { list-style: none; }
+.qz-dd__item {
+  display: grid;
+  grid-template-columns: 24px 36px 1fr auto;
+  align-items: center;
+  gap: .7rem;
+  padding: .45rem .6rem;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.qz-dd__item:hover, .qz-dd__item:focus-visible { background: var(--soft); outline: none; }
+.qz-dd__item img { width: 34px; }
+.qz-dd__name { font-family: var(--font-hand); font-style: italic; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qz-dd__meta { font-size: .85rem; color: var(--brown-soft); white-space: nowrap; }
+.qz-dd__box {
+  display: grid; place-items: center;
+  width: 22px; height: 22px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+.qz-dd__box svg { width: 15px; height: 15px; opacity: 0; }
+.qz-dd__item.is-on .qz-dd__box { background: #88A05E; border-color: #758B4E; }
+.qz-dd__item.is-on .qz-dd__box svg { opacity: 1; }
+.qz-dd__empty { padding: .8rem; text-align: center; color: var(--brown-soft); }
+.qz-dd__empty a { display: block; margin-top: .4rem; color: var(--link); font-weight: 700; }
+
+/* số câu + thời gian */
+.qz-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.2rem; align-items: end; }
+.qz-divider { width: 1.5px; align-self: stretch; background: var(--soft-border); }
+.qz-select {
+  appearance: none;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A4E38' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem center / 20px;
+  padding-right: 2.8rem;
+}
+.qz-select:focus, .qz-dd__btn:focus-visible { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(150, 162, 117, .22); }
+
+/* tùy chọn khác */
+.qz-checks { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; padding-left: .3rem; }
+.qz-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 1.02rem;
+  cursor: pointer;
+}
+.qz-check input { position: absolute; opacity: 0; pointer-events: none; }
+.qz-check__box {
+  width: 24px; height: 24px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  transition: background .2s;
+}
+.qz-check input:checked + .qz-check__box {
+  background: #88A05E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4L18 8'/%3E%3C/svg%3E") center / 16px no-repeat;
+  border-color: #758B4E;
+}
+.qz-check input:focus-visible + .qz-check__box { outline: 3px solid var(--orange); outline-offset: 2px; }
+.qz-checks .qz-divider { height: 26px; align-self: center; }
+
+.qz-error { min-height: 1.2em; margin: -.3rem 0 -.6rem; text-align: center; font-weight: 700; color: var(--danger); }
+.qz .review-wrap { margin-top: 0; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1280px) {
   .pr-cards { grid-template-columns: 1fr; max-width: 760px; }
@@ -201,5 +396,13 @@
   .review-spark { display: none; }
   .learn-item { grid-template-columns: 48px 1fr 24px; padding: .45rem .9rem; }
   .learn-item__icon { width: 46px; }
+  .qz-types { gap: .5rem; }
+  .qz-type img { height: 44px; }
+  .qz-type__name { font-size: .95rem; text-align: center; }
+  .qz-row { grid-template-columns: 1fr; }
+  .qz-row .qz-divider, .qz-checks .qz-divider { display: none; }
+  .quiz-item { grid-template-columns: 48px 1fr 34px; }
+  .quiz-opt .seg--sm { width: 100%; }
+  .seg.seg--sm button { padding: 0 .5rem; }
   .browse-icon { width: 44px; height: 40px; }
 }

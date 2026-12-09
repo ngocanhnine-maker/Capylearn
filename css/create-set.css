@@ -1,0 +1,255 @@
+/* ===================== CapyLearn – Create / edit a set ===================== */
+.cs-main { padding-bottom: 190px; max-width: 1360px; }
+
+/* ---------- Title ---------- */
+.cs-head { display: flex; align-items: center; gap: 1.2rem; }
+.cs-back {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-bg);
+  color: var(--brown);
+  transition: background .2s, transform .2s;
+}
+.cs-back svg { width: 26px; height: 26px; }
+.cs-back:hover { background: var(--green-light); transform: translateX(-2px); }
+.cs-sub { margin-top: .5rem; }
+
+/* ---------- Tabs ---------- */
+.cs-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .4rem;
+  margin-top: 1.8rem;
+  padding: .45rem;
+  background: var(--card-bg);
+  border: 1.5px solid var(--soft-border);
+  border-radius: 999px;
+}
+.cs-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  height: 52px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--brown);
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background .2s;
+}
+.cs-tab svg { width: 26px; height: 26px; flex-shrink: 0; }
+.cs-tab:hover:not(.is-on) { background: var(--soft); }
+.cs-tab.is-on { background: var(--green-light); }
+
+/* ---------- Name + topic ---------- */
+.cs-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.6rem;
+  margin: 1.8rem 0 1.6rem;
+}
+.cs-field { display: flex; align-items: center; gap: 1rem; }
+.cs-field__label {
+  flex-shrink: 0;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+.cs-field__label b { color: var(--orange); }
+.cs-input, .cs-select {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 1.2rem;
+  background: var(--surface);
+  border: 1.5px solid var(--soft-border);
+  border-radius: 18px;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--brown);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.cs-input::placeholder { color: var(--brown-soft); opacity: .8; }
+.cs-input:focus, .cs-select:focus-within { border-color: var(--green); box-shadow: 0 0 0 4px rgba(150, 162, 117, .2); }
+.cs-input.is-invalid { border-color: var(--orange); }
+.cs-select { display: flex; align-items: center; gap: .7rem; }
+.cs-select svg { width: 22px; height: 22px; flex-shrink: 0; }
+.cs-select select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A4E38' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right center / 20px;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Word table ---------- */
+.cs-table {
+  border: 1.5px solid var(--soft-border);
+  border-radius: 28px;
+  background: var(--card-bg);
+  overflow: hidden;
+}
+.cs-thead, .cs-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.1fr) 44px;
+  gap: 1.2rem;
+  align-items: center;
+}
+.cs-thead {
+  padding: .8rem 1.4rem;
+  background: var(--green-pale);
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+.cs-rows { list-style: none; padding: .8rem 1.4rem 0; max-height: 52vh; overflow-y: auto; }
+.cs-row { padding: .35rem 0; border-radius: 16px; transition: background .2s, opacity .2s; }
+.cs-row.is-dragging { opacity: .4; }
+.cs-row.is-over { background: var(--green-pale); }
+.cs-row input {
+  height: 50px;
+  padding: 0 1.2rem;
+  background: var(--surface);
+  border: 1.5px solid var(--soft-border);
+  border-radius: 999px;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--brown);
+  outline: none;
+  min-width: 0;
+  transition: border-color .2s, box-shadow .2s;
+}
+.cs-row input::placeholder { color: var(--brown-soft); opacity: .7; }
+.cs-row input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(150, 162, 117, .2); }
+.cs-row input.is-invalid { border-color: var(--orange); }
+
+.cs-handle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  border: none;
+  background: none;
+  color: var(--brown-soft);
+  cursor: grab;
+}
+.cs-handle svg { width: 20px; height: 20px; }
+.cs-row--blank .cs-handle, .cs-row--blank .cs-del { visibility: hidden; }
+.cs-del {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--brown);
+  cursor: pointer;
+}
+.cs-del svg { width: 22px; height: 22px; }
+.cs-del:hover { background: var(--danger-bg); color: var(--danger); }
+
+.cs-table__foot { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.4rem 1.2rem; }
+.cs-add {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  height: 44px;
+  padding: 0 1.3rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--green-light);
+  color: var(--brown);
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background .2s;
+}
+.cs-add svg { width: 20px; height: 20px; }
+.cs-add:hover { background: var(--lv2); }
+.cs-count { font-family: var(--font-hand); font-style: italic; color: var(--brown-soft); }
+
+/* ---------- Upload ---------- */
+.cs-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
+  padding: 3rem 1.5rem;
+  border: 2.5px dashed var(--soft-border);
+  border-radius: 28px;
+  background: var(--card-bg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.cs-drop svg { width: 54px; height: 54px; color: var(--green-dark); }
+.cs-drop:hover, .cs-drop.is-over { border-color: var(--green); background: rgba(150, 162, 117, .1); }
+.cs-drop__title { font-family: var(--font-hand); font-style: italic; font-weight: 600; font-size: 1.3rem; }
+.cs-drop__hint { color: var(--brown-soft); }
+.cs-msg { margin-top: .8rem; font-weight: 600; text-align: center; }
+.cs-msg.is-error { color: var(--danger); }
+
+/* ---------- Paste ---------- */
+.cs-paste {
+  width: 100%;
+  padding: 1.1rem 1.3rem;
+  background: var(--surface);
+  border: 1.5px solid var(--soft-border);
+  border-radius: 24px;
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--brown);
+  resize: vertical;
+  outline: none;
+}
+.cs-paste:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(150, 162, 117, .2); }
+.cs-hint { margin: .7rem .4rem 0; color: var(--brown-soft); font-size: .95rem; }
+.cs-panel[data-panel="paste"] .cs-table__foot { padding-left: 0; }
+
+/* ---------- Submit ---------- */
+.cs-error { min-height: 1.4em; margin-top: 1rem; text-align: center; font-weight: 700; color: var(--danger); }
+.cs-submit { margin-top: .6rem; }
+.cs-submit .btn-review { min-width: 420px; }
+
+.cs-deco { position: absolute; right: 2.5%; bottom: 18px; z-index: 1; width: 210px; pointer-events: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .cs-meta { grid-template-columns: 1fr; gap: 1rem; }
+  .cs-tab { font-size: 1.02rem; gap: .5rem; }
+}
+@media (max-width: 700px) {
+  .cs-tabs { grid-template-columns: 1fr; border-radius: 26px; }
+  .cs-field { flex-direction: column; align-items: stretch; gap: .4rem; }
+  .cs-thead, .cs-row { grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 36px; gap: .5rem; }
+  .cs-thead, .cs-rows, .cs-table__foot { padding-left: .8rem; padding-right: .8rem; }
+  .cs-row input { padding: 0 .8rem; font-size: 1rem; }
+  .cs-submit .btn-review { min-width: 0; width: 100%; }
+  .cs-deco { width: 120px; }
+}

@@ -26,11 +26,11 @@
   // ---------- Data ----------
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = dayAgo(6 - i);
-    return { d, label: t(DAYS[d.getDay()]), value: getWordsOn(d, log) };
+    return { d, label: t(DAYS[d.getDay()]), value: getWordsOn(d) };
   });
   const trend = Array.from({ length: 30 }, (_, i) => {
     const d = dayAgo(29 - i);
-    return { d, value: getWordsOn(d, log) };
+    return { d, value: getWordsOn(d) };
   });
 
   // ---------- helpers ----------

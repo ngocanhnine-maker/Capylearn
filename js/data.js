@@ -128,39 +128,35 @@ const CapyData = (function () {
     try { localStorage.setItem(KEY, JSON.stringify(sets)); } catch (e) { /* ignore */ }
   }
 
-  // ---------- Lịch học (dữ liệu mẫu) ----------
+  // ---------- Nhật ký học (lưu trong trình duyệt, ban đầu trống) ----------
+  const LOG_KEY = 'capylearn_study_log'; // { 'YYYY-MM-DD': { s: số buổi, w: số từ } }
+
   function dateKey(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  // số ngẫu nhiên cố định theo ngày (0..1) để dữ liệu mẫu không đổi mỗi lần tải trang
-  function daySeed(d, salt = 0) {
-    const x = Math.sin(d.getTime() / 864e5 + salt) * 10000;
-    return x - Math.floor(x);
+  function readLog() {
+    try { return JSON.parse(localStorage.getItem(LOG_KEY)) || {}; } catch (e) { return {}; }
   }
 
   // { 'YYYY-MM-DD': số buổi học }
   function getStudyLog() {
-    const log = {};
-    const today = new Date();
-    // 12 ngày liên tiếp gần nhất + chuỗi 28 ngày trước đó + các ngày rải rác
-    for (let i = 0; i < 120; i++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-      const r = daySeed(d);
-      let n;
-      if (i < 12) n = 1 + Math.floor(r * 3);
-      else if (i === 12) n = 0;
-      else if (i > 40 && i <= 68) n = 1 + Math.floor(r * 3);
-      else n = r < 0.45 ? 0 : 1 + Math.floor(r * 3) % 3;
-      if (n) log[dateKey(d)] = n;
-    }
+    const raw = readLog(), log = {};
+    for (const k in raw) if (raw[k] && raw[k].s) log[k] = raw[k].s;
     return log;
   }
 
-  // Số từ đã ôn trong một ngày (mẫu): theo số buổi học hôm đó
-  function getWordsOn(d, log = getStudyLog()) {
-    const n = log[dateKey(d)] || 0;
-    return n ? Math.round(n * 38 + daySeed(d, 7) * 60) : 0;
+  // Số từ đã học / ôn trong một ngày
+  function getWordsOn(d) {
+    const day = readLog()[dateKey(d)];
+    return day ? day.w || 0 : 0;
+  }
+
+  // Gọi khi học xong một buổi (dùng cho trang học flashcard sau này)
+  function recordStudy(words) {
+    const raw = readLog(), k = dateKey(new Date());
+    raw[k] = { s: (raw[k] ? raw[k].s : 0) + 1, w: (raw[k] ? raw[k].w : 0) + (words || 0) };
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(raw)); } catch (e) { /* ignore */ }
   }
 
   function calcStreaks(log) {
@@ -180,6 +176,67 @@ const CapyData = (function () {
       prev = d;
     });
     return { cur, best: Math.max(best, cur) };
+  }
+
+  // ---------- Đã lưu (bộ từ + thẻ từ) ----------
+  // [{ type: 'set', id, savedAt, fav }]  hoặc  [{ type: 'card', id, word, meaning, setId, savedAt, fav }]
+  const SAVED_KEY = 'capylearn_saved';
+
+  function getSaved() {
+    try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveSaved(list) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+  }
+  function isSaved(id, type = 'set') {
+    return getSaved().some((x) => x.id === id && x.type === type);
+  }
+  // Lưu / bỏ lưu; trả về true nếu sau khi bấm là đang được lưu
+  function toggleSaved(id, type = 'set', extra = {}) {
+    const list = getSaved();
+    const i = list.findIndex((x) => x.id === id && x.type === type);
+    if (i >= 0) list.splice(i, 1);
+    else list.unshift({ type, id, savedAt: Date.now(), fav: false, ...extra });
+    saveSaved(list);
+    return i < 0;
+  }
+  function toggleFav(id, type = 'set') {
+    const list = getSaved();
+    const item = list.find((x) => x.id === id && x.type === type);
+    if (!item) return false;
+    item.fav = !item.fav;
+    saveSaved(list);
+    return item.fav;
+  }
+
+  // ---------- Trạng thái từng từ trong bộ: new | learning | mastered ----------
+  const STATUS_KEY = 'capylearn_word_status'; // { setId: { 'từ (chữ thường)': 'learning' | 'mastered' } }
+  const wordKey = (w) => String(w).trim().toLowerCase();
+
+  function readStatus() {
+    try { return JSON.parse(localStorage.getItem(STATUS_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function getWordStatus(setId, word) {
+    const m = readStatus()[setId];
+    return (m && m[wordKey(word)]) || 'new';
+  }
+  // Đổi trạng thái 1 từ và tính lại tiến độ của bộ (đã thuộc = 100%, đang học = 50%)
+  function setWordStatus(setId, word, status) {
+    const all = readStatus();
+    const m = all[setId] || (all[setId] = {});
+    if (status === 'new') delete m[wordKey(word)]; else m[wordKey(word)] = status;
+    try { localStorage.setItem(STATUS_KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
+
+    const sets = getSets();
+    const set = sets.find((s) => s.id === setId);
+    if (set && set.vocab && set.vocab.length) {
+      const score = set.vocab.reduce((sum, v) => {
+        const st = m[wordKey(v.w)];
+        return sum + (st === 'mastered' ? 1 : st === 'learning' ? 0.5 : 0);
+      }, 0);
+      set.progress = Math.round((score / set.vocab.length) * 100);
+      saveSets(sets);
+    }
   }
 
   // ---------- Tâm trạng capybara ở menu trái ----------
@@ -203,7 +260,8 @@ const CapyData = (function () {
       if (log[dateKey(d)]) break;
       daysAway++;
     }
-    if (daysAway >= 3) return { state: 'angry', reason: 'away', n: daysAway };
+    const isNew = Object.keys(log).length === 0;
+    if (!isNew && daysAway >= 3) return { state: 'angry', reason: 'away', n: daysAway };
 
     let reviewedToday = false;
     try { reviewedToday = localStorage.getItem(REVIEWED_KEY) === dateKey(today); } catch (e) { /* ignore */ }
@@ -213,6 +271,7 @@ const CapyData = (function () {
     const sets = getSets();
     const left = sets.reduce((sum, s) => sum + Math.round((s.words * (100 - s.progress)) / 100), 0);
     if (sets.length && left === 0) return { state: 'done', n: 0 };
+    if (isNew) return { state: 'studying', reason: 'new', n: left };
     return { state: 'studying', n: left };
   }
 
@@ -222,7 +281,9 @@ const CapyData = (function () {
 
   return {
     ICONS, getCategories, saveCategories, getSets, saveSets, getDueReviews, setMeta, splitName, fmtNum,
-    dateKey, getStudyLog, getWordsOn, calcStreaks, escapeHtml,
+    dateKey, getStudyLog, getWordsOn, recordStudy, calcStreaks, escapeHtml,
     getMood, markReviewedToday,
+    getSaved, isSaved, toggleSaved, toggleFav,
+    getWordStatus, setWordStatus,
   };
 })();
