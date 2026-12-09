@@ -1,7 +1,8 @@
 /* ==========================================================
    CapyLearn – Trang tài khoản (account.html)
    Thông tin lưu ở localStorage 'capylearn_user':
-     { email, name, avatar, createdAt, guest }
+     { email, name, avatar, avatarData?, createdAt, guest }
+     avatar = tên ảnh có sẵn, hoặc 'custom' khi dùng ảnh tải lên (avatarData)
    Chưa đăng nhập hoặc dùng thử → hiện "Guest" + nút Đăng nhập
    ========================================================== */
 (function () {
@@ -38,9 +39,14 @@
     $('acName').textContent = guest ? (user.name || 'Guest') : (user.name || user.email.split('@')[0]);
     $('acEmail').textContent = guest ? t('Log in to keep your progress safe.') : user.email;
     $('acEmail').classList.toggle('is-hint', guest);
-    const av = AVATARS.includes(user.avatar) ? user.avatar : AVATARS[0];
-    $('acAvatar').src = `assets/${av}.png`;
-    $('acAvatar').classList.toggle('is-sticker', av !== 'avatar-coffee');
+    if (user.avatar === 'custom' && user.avatarData) {
+      $('acAvatar').src = user.avatarData;
+      $('acAvatar').classList.remove('is-sticker');
+    } else {
+      const av = AVATARS.includes(user.avatar) ? user.avatar : AVATARS[0];
+      $('acAvatar').src = `assets/${av}.png`;
+      $('acAvatar').classList.toggle('is-sticker', av !== 'avatar-coffee');
+    }
 
     const d = new Date(user.createdAt);
     $('acStart').textContent = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -68,17 +74,41 @@
     if (fromSite && history.length > 1) { e.preventDefault(); history.back(); }
   });
 
-  // ---------- Đổi ảnh đại diện ----------
+  // ---------- Đổi ảnh đại diện: ảnh có sẵn hoặc ảnh tải lên ----------
+  // Ảnh tải lên được cắt vuông 256px, lưu dạng data URL trong user.avatarData
+  // (nhỏ, khoảng 20–40 KB) nên đồng bộ được cùng hồ sơ.
   const avModal = $('acAvatarModal');
-  $('acAvatarList').innerHTML = AVATARS.map((a) => `
-    <button type="button" class="ac-avatars__item" data-av="${a}" aria-label="${a}">
-      <img src="assets/${a}.png" alt="">
-    </button>`).join('');
+  const UPLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/><path d="M12 15V4.5M7.5 9 12 4.5 16.5 9"/></svg>';
+
+  function renderAvatarList() {
+    const cur = user.avatar === 'custom' && user.avatarData ? 'custom' : (AVATARS.includes(user.avatar) ? user.avatar : AVATARS[0]);
+    const tiles = [`
+      <button type="button" class="ac-avatars__item ac-avatars__upload" id="acAvUpload">
+        ${UPLOAD_ICON}<span>${t('Upload photo')}</span>
+      </button>`];
+    if (user.avatarData) tiles.push(`
+      <button type="button" class="ac-avatars__item ac-avatars__photo${cur === 'custom' ? ' is-on' : ''}" data-av="custom" aria-label="${t('Your photo')}">
+        <img src="${user.avatarData}" alt="">
+      </button>`);
+    AVATARS.forEach((a) => tiles.push(`
+      <button type="button" class="ac-avatars__item${cur === a ? ' is-on' : ''}" data-av="${a}" aria-label="${a}">
+        <img src="assets/${a}.png" alt="">
+      </button>`));
+    $('acAvatarList').innerHTML = tiles.join('');
+  }
+
+  function showStep(step) {
+    $('acAvPick').hidden = step !== 'pick';
+    $('acAvCrop').hidden = step !== 'crop';
+  }
+
   $('acAvatarBtn').addEventListener('click', () => {
-    avModal.querySelectorAll('[data-av]').forEach((b) => b.classList.toggle('is-on', b.dataset.av === (user.avatar || AVATARS[0])));
+    renderAvatarList();
+    showStep('pick');
     avModal.showModal();
   });
   $('acAvatarList').addEventListener('click', (e) => {
+    if (e.target.closest('#acAvUpload')) { $('acAvatarFile').click(); return; }
     const b = e.target.closest('[data-av]');
     if (!b) return;
     user.avatar = b.dataset.av;
@@ -88,6 +118,98 @@
     toast(t('Avatar updated 🐾'));
   });
   $('acAvatarClose').addEventListener('click', () => avModal.close());
+
+  // ----- Căn chỉnh ảnh -----
+  const canvas = $('acCropCanvas');
+  const ctx = canvas.getContext('2d');
+  const zoomInput = $('acZoom');
+  const crop = { img: null, zoom: 1, x: 0, y: 0 }; // x, y: độ lệch tâm (px canvas)
+  const S = canvas.width;
+
+  const baseScale = () => Math.max(S / crop.img.naturalWidth, S / crop.img.naturalHeight);
+  function clamp() {
+    const sc = baseScale() * crop.zoom;
+    const maxX = Math.max(0, (crop.img.naturalWidth * sc - S) / 2);
+    const maxY = Math.max(0, (crop.img.naturalHeight * sc - S) / 2);
+    crop.x = Math.min(maxX, Math.max(-maxX, crop.x));
+    crop.y = Math.min(maxY, Math.max(-maxY, crop.y));
+  }
+  function drawTo(c, size) {
+    const k = size / S;
+    const sc = baseScale() * crop.zoom * k;
+    const w = crop.img.naturalWidth * sc, h = crop.img.naturalHeight * sc;
+    c.fillStyle = '#F4DCC4'; // nền cho ảnh PNG trong suốt
+    c.fillRect(0, 0, size, size);
+    c.drawImage(crop.img, size / 2 - w / 2 + crop.x * k, size / 2 - h / 2 + crop.y * k, w, h);
+  }
+  const draw = () => { clamp(); drawTo(ctx, S); };
+
+  $('acAvatarFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast(t('Please choose an image file.')); return; }
+    if (file.size > 15 * 1024 * 1024) { toast(t('This image is too large (max 15 MB).')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      Object.assign(crop, { img, zoom: 1, x: 0, y: 0 });
+      zoomInput.value = 1;
+      showStep('crop');
+      draw();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t('This image can’t be opened. Try a JPG or PNG.')); };
+    img.src = url;
+  });
+
+  function setZoom(z) {
+    crop.zoom = Math.min(3, Math.max(1, z));
+    zoomInput.value = crop.zoom;
+    draw();
+  }
+  zoomInput.addEventListener('input', () => setZoom(+zoomInput.value));
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); setZoom(crop.zoom - e.deltaY * 0.002); }, { passive: false });
+
+  // kéo để dời ảnh (chuột + cảm ứng)
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, ox: crop.x, oy: crop.y, k: S / canvas.getBoundingClientRect().width };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('is-dragging');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    crop.x = drag.ox + (e.clientX - drag.x) * drag.k;
+    crop.y = drag.oy + (e.clientY - drag.y) * drag.k;
+    draw();
+  });
+  const endDrag = () => { drag = null; canvas.classList.remove('is-dragging'); };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('keydown', (e) => {
+    const step = 12;
+    const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    if (moves[e.key]) { e.preventDefault(); crop.x += moves[e.key][0]; crop.y += moves[e.key][1]; draw(); }
+    if (e.key === '+' || e.key === '=') setZoom(crop.zoom + 0.1);
+    if (e.key === '-') setZoom(crop.zoom - 0.1);
+  });
+
+  $('acCropBack').addEventListener('click', () => { renderAvatarList(); showStep('pick'); });
+  $('acCropSave').addEventListener('click', () => {
+    const out = document.createElement('canvas');
+    out.width = out.height = 256;
+    drawTo(out.getContext('2d'), 256);
+    let data = out.toDataURL('image/webp', 0.85);
+    if (!/^data:image\/webp/.test(data)) data = out.toDataURL('image/jpeg', 0.85); // Safari cũ
+    user.avatar = 'custom';
+    user.avatarData = data;
+    writeUser(user);
+    render();
+    avModal.close();
+    toast(t('Avatar updated 🐾'));
+  });
+  avModal.addEventListener('close', () => { crop.img = null; showStep('pick'); });
 
   // ---------- Chỉnh sửa thông tin ----------
   const edModal = $('acEditModal');
@@ -118,7 +240,8 @@
   [edModal, avModal].forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.close(); }));
 
   // ---------- Thông báo ----------
-  $('acNotifBtn').addEventListener('click', () => toast(t('Notifications coming soon 🔔')));
+  $('acNotifBtn').classList.add('nt-open');
+  $('acNotifBtn').addEventListener('click', (e) => CapyNotifs.toggle(e.currentTarget));
 
   // ---------- Đăng xuất / Đăng nhập ----------
   $('acLogout').addEventListener('click', async () => {

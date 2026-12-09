@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/progress.css">
+  <link rel="stylesheet" href="css/notifs.css">
 </head>
 <body data-page="progress">
 
@@ -101,6 +102,34 @@
           <div class="chart chart--trend" id="trendChart" role="img"></div>
           <table class="data-table" id="trendTable" hidden></table>
         </section>
+
+        <!-- ===== Test history ===== -->
+        <section class="card pg-card pg-card--wide">
+          <h2 class="card__label card__label--big">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="m8.5 12 2 2 4-4.5"/><path d="M8.5 17.5h7"/></svg>
+            Test History
+          </h2>
+          <div class="chart-head">
+            <p class="chart-sub">Your results from the Practice tests</p>
+            <a href="practice.html" class="table-toggle" id="thNew" hidden>Create a test</a>
+          </div>
+
+          <div class="th-sum" id="thSum" hidden>
+            <div class="th-sum__item"><p class="th-sum__num" id="thCount">0</p><p class="th-sum__label">Tests taken</p></div>
+            <div class="th-sum__item"><p class="th-sum__num" id="thAvg">0%</p><p class="th-sum__label">Average score</p></div>
+            <div class="th-sum__item"><p class="th-sum__num" id="thBest">0%</p><p class="th-sum__label">Best score</p></div>
+          </div>
+
+          <ul class="th-list" id="thList"></ul>
+          <button type="button" class="th-more" id="thMore" hidden></button>
+
+          <div class="th-empty" id="thEmpty" hidden>
+            <img src="assets/capy-reading.png" alt="" class="th-empty__img">
+            <p class="th-empty__title">No tests yet</p>
+            <p class="th-empty__text">Create a test in Practice and your results will show up here.</p>
+            <a href="practice.html" class="th-empty__btn">Create a test</a>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -110,6 +139,7 @@
   <script src="js/header.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/notifs.js"></script>
   <script src="js/progress.js"></script>
 </body>
 </html>

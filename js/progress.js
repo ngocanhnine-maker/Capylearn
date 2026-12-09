@@ -230,13 +230,86 @@
   }
   fillTable('weekTable', week);
   fillTable('trendTable', trend);
-  document.querySelectorAll('.table-toggle').forEach((btn) => {
+  document.querySelectorAll('.table-toggle[data-table]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tbl = document.getElementById(btn.dataset.table);
       tbl.hidden = !tbl.hidden;
       btn.textContent = t(tbl.hidden ? 'Show as table' : 'Hide table');
     });
   });
+
+  // ---------- Test history ----------
+  function drawTests() {
+    let tests = [];
+    try { tests = JSON.parse(localStorage.getItem('capylearn_tests')) || []; } catch (e) { /* ignore */ }
+    const TYPE_LABEL = { choice: 'Multiple choice', fill: 'Fill in the word', flashcard: 'Flashcard' };
+    const setName = (id) => { const s = sets.find((x) => x.id === id); return s ? s.name : ''; };
+
+    // mỗi lần làm bài là một dòng, mới nhất lên đầu
+    const runs = [];
+    tests.forEach((tst) => (tst.results || []).forEach((r) => {
+      if (!r || !r.total) return;
+      runs.push({
+        test: tst,
+        name: tst.name || (tst.sets || []).map(setName).filter(Boolean).join(' · ') || t('Test'),
+        pct: Math.round((r.score / r.total) * 100),
+        ...r,
+      });
+    }));
+    runs.sort((a, b) => b.at - a.at);
+
+    const $ = (id) => document.getElementById(id);
+    const has = runs.length > 0;
+    $('thSum').hidden = !has;
+    $('thNew').hidden = !has;
+    $('thEmpty').hidden = has;
+    if (!has) { $('thList').innerHTML = ''; $('thMore').hidden = true; return; }
+
+    const avg = Math.round(runs.reduce((s, r) => s + r.pct, 0) / runs.length);
+    $('thCount').textContent = runs.length.toLocaleString(CapyPrefs.lang === 'vi' ? 'vi-VN' : 'en-US');
+    $('thAvg').textContent = avg + '%';
+    $('thBest').textContent = Math.max(...runs.map((r) => r.pct)) + '%';
+
+    const level = (p) => (p >= 80 ? 'is-good' : p >= 50 ? 'is-mid' : 'is-low');
+    const pad = (n) => String(n).padStart(2, '0');
+    const when = (ms) => {
+      const d = new Date(ms);
+      return `${fmtDate(d)} ${d.getFullYear() !== today.getFullYear() ? d.getFullYear() + ' ' : ''}· ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    const dur = (sec) => {
+      sec = Math.max(0, Math.round(sec || 0));
+      return sec >= 60 ? `${Math.floor(sec / 60)}:${pad(sec % 60)}` : t('{n}s', { n: sec });
+    };
+    const ICO_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+    const ICO_TIME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    const ICO_RETRY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>';
+    const esc = CapyData.escapeHtml;
+
+    const SHOW = 5;
+    let expanded = false;
+    function render() {
+      const list = expanded ? runs : runs.slice(0, SHOW);
+      $('thList').innerHTML = list.map((r) => `
+        <li class="th-item ${level(r.pct)}">
+          <div class="th-badge" style="--pct:${r.pct}"><span>${r.pct}%</span></div>
+          <div class="th-info">
+            <p class="th-name" data-no-i18n title="${esc(r.name)}">${esc(r.name)}</p>
+            <p class="th-meta">
+              <span>${ICO_CAL}${when(r.at)}</span>
+              <span>${ICO_TIME}${dur(r.seconds)}</span>
+              ${(r.test.types || []).map((ty) => `<span class="th-type">${t(TYPE_LABEL[ty] || ty)}</span>`).join('')}
+            </p>
+          </div>
+          <span class="th-score">${t('{a}/{b} correct', { a: r.score, b: r.total })}</span>
+          <a class="th-retake" href="test.html?id=${encodeURIComponent(r.test.id)}">${ICO_RETRY}${t('Retake')}</a>
+        </li>`).join('');
+      $('thMore').hidden = runs.length <= SHOW;
+      $('thMore').textContent = expanded ? t('Show less') : t('Show all ({n})', { n: runs.length });
+    }
+    $('thMore').onclick = () => { expanded = !expanded; render(); };
+    render();
+  }
+  drawTests();
 
   // ---------- Render ----------
   function drawAll() { drawWeek(); drawTrend(); }

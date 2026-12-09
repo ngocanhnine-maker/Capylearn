@@ -17,7 +17,7 @@ const CapyCloud = (function () {
   const SYNC_KEYS = [
     'capylearn_sets_v2', 'capylearn_categories', 'capylearn_study_log', 'capylearn_saved',
     'capylearn_word_status', 'capylearn_reviewed', 'capylearn_tests', 'capylearn_user',
-    'capylearn_sample_v1', 'capylearn_lib_seen',
+    'capylearn_sample_v1', 'capylearn_lib_seen', 'capylearn_notifs',
   ];
   const META_KEY = 'capylearn_sync_meta'; // { khóa: thời điểm sửa (ms) }
   const UID_KEY = 'capylearn_uid';        // tài khoản đang dùng dữ liệu trên máy
@@ -308,7 +308,10 @@ const CapyCloud = (function () {
     if (/same_password/i.test(code)) return t('Your new password must be different from the old one.');
     if (/otp_expired|expired|invalid.*(link|token)/i.test(code)) return t('This link has expired. Please request a new one.');
     if (/weak_password/i.test(code)) return t('Password is too weak. Try a longer one.');
-    if (/rate limit|over_email_send_rate_limit|over_request_rate_limit/i.test(code)) return t('Too many tries. Please wait a moment.');
+    const wait = /after (\d+) seconds?/i.exec(code);
+    if (wait) return t('Please wait {n} seconds before trying again.', { n: wait[1] });
+    if (/over_email_send_rate_limit|email rate limit/i.test(code)) return t('We’ve sent too many emails for now. Please try again in about an hour.');
+    if (/rate limit|over_request_rate_limit/i.test(code)) return t('Too many tries. Please wait a moment.');
     if (/fetch|network/i.test(code)) return t('Can’t reach the server. Check your connection.');
     return (err && err.message) || t('Something went wrong. Please try again.');
   }

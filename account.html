@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/notifs.css">
 </head>
 <body data-page="account">
 
@@ -114,11 +115,32 @@
 
   <!-- ===== Avatar picker ===== -->
   <dialog class="ac-modal" id="acAvatarModal" aria-labelledby="acAvatarTitle">
-    <div class="ac-modal__box">
+    <!-- Bước 1: chọn ảnh có sẵn hoặc tải ảnh lên -->
+    <div class="ac-modal__box" id="acAvPick">
       <h2 class="ac-modal__title" id="acAvatarTitle">Choose an avatar</h2>
+      <p class="ac-modal__sub">Pick a Capy or upload your own photo</p>
       <div class="ac-avatars" id="acAvatarList"></div>
+      <input type="file" id="acAvatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
       <div class="ac-modal__actions">
         <button type="button" class="ac-btn" id="acAvatarClose">Close</button>
+      </div>
+    </div>
+
+    <!-- Bước 2: căn chỉnh ảnh tải lên -->
+    <div class="ac-modal__box" id="acAvCrop" hidden>
+      <h2 class="ac-modal__title">Adjust your photo</h2>
+      <p class="ac-modal__sub">Drag to move · use the slider to zoom</p>
+      <div class="ac-crop">
+        <canvas id="acCropCanvas" width="480" height="480" tabindex="0" aria-label="Photo preview. Use arrow keys to move, plus and minus to zoom."></canvas>
+      </div>
+      <label class="ac-zoom">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M8.5 11h5"/></svg>
+        <input type="range" id="acZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M8.5 11h5M11 8.5v5"/></svg>
+      </label>
+      <div class="ac-modal__actions">
+        <button type="button" class="ac-btn" id="acCropBack">Back</button>
+        <button type="button" class="ac-btn ac-btn--primary" id="acCropSave">Use this photo</button>
       </div>
     </div>
   </dialog>
@@ -128,6 +150,7 @@
   <script src="js/header.js"></script>
   <script src="js/sidebar.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/notifs.js"></script>
   <script src="js/account.js"></script>
 </body>
 </html>
