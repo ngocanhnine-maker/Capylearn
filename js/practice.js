@@ -9,6 +9,9 @@
   const startBtn = document.getElementById('startReview');
   const reviewLabel = document.getElementById('reviewLabel');
   const toast = document.getElementById('toast');
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+  const demo = window.CapyProgressDemo && window.CapyProgressDemo.get(user);
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -18,8 +21,22 @@
   }
 
   // ---------- Sets due today ----------
-  const due = getDueReviews();
+  const due = demo ? demo.reviewSchedule.filter((s) => s.inDays <= 0) : getDueReviews();
   dueEmpty.hidden = due.length > 0;
+  if (demo) {
+    const vi = CapyPrefs.lang === 'vi';
+    const note = document.getElementById('reviewDemoNote');
+    note.hidden = false;
+    note.textContent = vi
+      ? 'Dữ liệu mẫu · Lịch ôn bên dưới chỉ để xem trước, chưa lưu kết quả học.'
+      : 'Sample data · This review schedule is a preview and does not save study results.';
+    const upcoming = document.getElementById('reviewDemoUpcoming');
+    const next = demo.reviewSchedule.filter((s) => s.inDays > 0);
+    upcoming.hidden = false;
+    upcoming.innerHTML = `<strong>${vi ? 'Sắp đến hạn ôn' : 'Upcoming reviews'}</strong><ul>${next.map((s) =>
+      `<li><span>${escapeHtml(s.name)}</span><span>${vi ? `Sau ${s.inDays} ngày` : `In ${s.inDays} days`} · ${s.due} ${vi ? 'từ' : 'words'}</span></li>`
+    ).join('')}</ul>`;
+  }
 
   dueList.innerHTML = due.map((s) => `
     <li class="due-item is-checked">
@@ -58,6 +75,12 @@
   startBtn.addEventListener('click', () => {
     const ids = [...dueList.querySelectorAll('input:checked')].map((i) => i.value);
     const words = due.filter((s) => ids.includes(s.id)).reduce((sum, s) => sum + s.due, 0);
+    if (demo) {
+      showToast(CapyPrefs.lang === 'vi'
+        ? `Lịch ôn mẫu: ${words} từ · Chưa lưu kết quả học`
+        : `Sample review: ${words} words · No results saved`);
+      return;
+    }
     CapyData.markReviewedToday();
     if (window.CapySidebar) CapySidebar.refresh();
     // TODO: chuyển sang trang ôn tập flashcard khi có

@@ -1,4 +1,4 @@
-/* Temporary, display-only fixtures. Set enabled to false to restore real charts.
+/* Temporary, display-only fixtures. Set enabled to false to restore real progress.
    Never writes to localStorage or Supabase. Dates follow the last seven days. */
 window.CapyProgressDemo = {
   enabled: true,
@@ -18,11 +18,17 @@ window.CapyProgressDemo = {
       log[dateKey(d)] = { s: w >= 24 ? 2 : 1, w };
     });
     const names = ['Everyday English', 'Food & Coffee', 'Around Town'];
+    const icons = ['assets/set-hsk4.png', 'assets/set-hsk5.png', 'assets/set-daily.png'];
+    const reviewDays = [0, 2, 5];
+    const reviewWords = email === 'ngocanh.nine@gmail.com' ? [6, 8, 5] : [8, 7, 6];
+    const sets = names.map((name, i) => ({
+      id: `demo-week-20261215-${i + 1}`, name, icon: icons[i], words: 20, progress: profile.progress[i],
+    }));
     return {
       log,
-      sets: names.map((name, i) => ({ id: `demo-week-20261215-${i + 1}`, name, words: 20, progress: profile.progress[i] })),
+      sets,
       // One set due now, one in two days, one in five days (demo only).
-      reviewDays: [0, 2, 5],
+      reviewSchedule: sets.map((set, i) => ({ ...set, inDays: reviewDays[i], due: reviewWords[i], day: [1, 3, 7][i] })),
       wordsOn: (d) => (log[dateKey(d)] || {}).w || 0,
     };
   },

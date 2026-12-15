@@ -182,13 +182,13 @@
 
   // ---------- Review status donut ----------
   function drawDonut() {
-    const dueIds = getDueReviews().map((s) => s.id);
+    const dueIds = demo ? [] : getDueReviews().map((s) => s.id);
     // chỉ những bộ đã bắt đầu học mới có lịch ôn
     const rest = sets.filter((s) => s.progress > 0 && !dueIds.includes(s.id));
     const groups = demo ? [
-      { key: 'Due today', color: 'var(--rs-due)', n: demo.reviewDays.filter((d) => d <= 0).length },
-      { key: 'In 1–3 days', color: 'var(--rs-soon)', n: demo.reviewDays.filter((d) => d > 0 && d <= 3).length },
-      { key: 'In > 3 days', color: 'var(--rs-later)', n: demo.reviewDays.filter((d) => d > 3).length },
+      { key: 'Due today', color: 'var(--rs-due)', n: demo.reviewSchedule.filter((s) => s.inDays <= 0).length },
+      { key: 'In 1–3 days', color: 'var(--rs-soon)', n: demo.reviewSchedule.filter((s) => s.inDays > 0 && s.inDays <= 3).length },
+      { key: 'In > 3 days', color: 'var(--rs-later)', n: demo.reviewSchedule.filter((s) => s.inDays > 3).length },
     ] : [
       { key: 'Due today', color: 'var(--rs-due)', n: dueIds.length },
       { key: 'In 1–3 days', color: 'var(--rs-soon)', n: Math.min(2, rest.length) },
