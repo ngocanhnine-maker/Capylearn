@@ -21,15 +21,17 @@
   if (demoNotice) {
     demoNotice.hidden = !demo;
     demoNotice.textContent = CapyPrefs.lang === 'vi'
-      ? 'Dữ liệu mẫu · Biểu đồ và lịch ôn minh họa 7 ngày gần nhất. Lịch sử bài kiểm tra bên dưới vẫn là dữ liệu đã lưu.'
-      : 'Sample data · Charts and review schedule illustrate the last 7 days. Test history below still shows saved results.';
+      ? 'Dữ liệu mẫu · Biểu đồ, từ đã học, lịch ôn và kết quả bài kiểm tra chỉ để xem trước.'
+      : 'Sample data · Charts, learned words, review schedule and test results are a preview.';
   }
   const dayAgo = (i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
   const fmtDate = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 
   // ---------- Stats ----------
   const { cur } = calcStreaks(log);
-  const wordsLearned = sets.reduce((sum, s) => sum + Math.round((s.words * s.progress) / 100), 0);
+  const wordsLearned = demo
+    ? Object.values(demo.status).reduce((sum, statuses) => sum + Object.keys(statuses).length, 0)
+    : sets.reduce((sum, s) => sum + Math.round((s.words * s.progress) / 100), 0);
   const inProgress = sets.filter((s) => s.progress > 0 && s.progress < 100).length;
   document.getElementById('statStreak').textContent = t(cur === 1 ? '{n} day' : '{n} days', { n: cur });
   document.getElementById('statWords').textContent = wordsLearned.toLocaleString(CapyPrefs.lang === 'vi' ? 'vi-VN' : 'en-US');
@@ -257,7 +259,8 @@
   // ---------- Test history ----------
   function drawTests() {
     let tests = [];
-    try { tests = JSON.parse(localStorage.getItem('capylearn_tests')) || []; } catch (e) { /* ignore */ }
+    if (demo) tests = demo.tests;
+    else try { tests = JSON.parse(localStorage.getItem('capylearn_tests')) || []; } catch (e) { /* ignore */ }
     const TYPE_LABEL = { choice: 'Multiple choice', fill: 'Fill in the word', flashcard: 'Flashcard' };
     const setName = (id) => { const s = realSets.find((x) => x.id === id); return s ? s.name : ''; };
 
@@ -317,7 +320,7 @@
             </p>
           </div>
           <span class="th-score">${t('{a}/{b} correct', { a: r.score, b: r.total })}</span>
-          <a class="th-retake" href="test.html?id=${encodeURIComponent(r.test.id)}">${ICO_RETRY}${t('Retake')}</a>
+          ${demo ? '' : `<a class="th-retake" href="test.html?id=${encodeURIComponent(r.test.id)}">${ICO_RETRY}${t('Retake')}</a>`}
         </li>`).join('');
       $('thMore').hidden = runs.length <= SHOW;
       $('thMore').textContent = expanded ? t('Show less') : t('Show all ({n})', { n: runs.length });

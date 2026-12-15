@@ -52,11 +52,17 @@
     $('acStart').textContent = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 
     // bộ từ đã lưu (gồm bộ tự tạo) · số buổi học + bài kiểm tra · độ thành thạo trung bình
+    const demo = window.CapyProgressDemo && window.CapyProgressDemo.get(user);
+    $('acDemoNotice').hidden = !demo;
+    $('acDemoNotice').textContent = CapyPrefs.lang === 'vi'
+      ? 'Dữ liệu mẫu · Các số liệu học tập bên dưới chỉ để xem trước.'
+      : 'Sample data · The learning totals below are a preview.';
     const sets = getSets();
-    const saved = getSaved().filter((x) => x.type === 'set').map((x) => sets.find((s) => s.id === x.id)).filter(Boolean);
-    const log = getStudyLog();
+    const saved = demo ? demo.sets : getSaved().filter((x) => x.type === 'set').map((x) => sets.find((s) => s.id === x.id)).filter(Boolean);
+    const log = demo ? Object.fromEntries(Object.entries(demo.log).map(([day, value]) => [day, value.s])) : getStudyLog();
     let tests = 0;
-    try { tests = JSON.parse(localStorage.getItem('capylearn_tests') || '[]').length; } catch (e) { /* ignore */ }
+    if (demo) tests = demo.tests.length;
+    else try { tests = JSON.parse(localStorage.getItem('capylearn_tests') || '[]').length; } catch (e) { /* ignore */ }
     const sessions = Object.values(log).reduce((a, b) => a + b, 0) + tests;
     const mastery = saved.length ? Math.round(saved.reduce((a, s) => a + (s.progress || 0), 0) / saved.length) : 0;
     $('acSets').textContent = fmtNum(saved.length);

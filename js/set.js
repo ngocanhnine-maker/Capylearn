@@ -6,12 +6,19 @@
 (function () {
   const {
     getSets, getCategories, setMeta, escapeHtml, fmtNum,
-    isSaved, toggleSaved, getWordStatus, setWordStatus,
+    isSaved, toggleSaved, getWordStatus: realWordStatus, setWordStatus,
   } = CapyData;
 
   const $ = (id) => document.getElementById(id);
   const id = new URLSearchParams(location.search).get('id');
-  let set = getSets().find((s) => s.id === id);
+  let demoUser = null;
+  try { demoUser = JSON.parse(localStorage.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+  const demo = window.CapyProgressDemo && window.CapyProgressDemo.get(demoUser);
+  const demoSet = demo && demo.sets.find((s) => s.id === id);
+  const getWordStatus = (setId, word) => demoSet
+    ? ((demo.status[setId] || {})[String(word).trim().toLowerCase()] || 'new')
+    : realWordStatus(setId, word);
+  let set = demoSet || getSets().find((s) => s.id === id);
   let filter = 'all';
 
   function toast(msg) {
@@ -50,13 +57,19 @@
     t('Review every day to remember longer.'),
   ].filter(Boolean).join(' · ');
   $('stBack').href = set.own ? 'saved.html' : 'vocab-sets.html';
+  if (demoSet) {
+    $('stDemoNotice').hidden = false;
+    $('stDemoNotice').textContent = CapyPrefs.lang === 'vi'
+      ? 'Dữ liệu mẫu · Trạng thái từng từ chỉ để xem trước.'
+      : 'Sample data · Word statuses are a preview.';
+  }
 
   // bộ tự tạo: Chỉnh sửa · bộ thư viện: Lưu / Bỏ lưu
-  if (set.own) {
+  if (!demoSet && set.own) {
     const edit = $('stEdit');
     edit.hidden = false;
     edit.href = `create-set.html?id=${encodeURIComponent(set.id)}`;
-  } else {
+  } else if (!demoSet) {
     const btn = $('stSave');
     btn.hidden = false;
     const sync = () => {
@@ -133,8 +146,8 @@
           <span class="st-word" data-no-i18n>${escapeHtml(v.w)}</span>
           ${hasPron ? `<span class="st-pron" data-no-i18n>${escapeHtml(v.p || '')}</span>` : ''}
           <span class="st-mean" data-no-i18n>${escapeHtml(v.m || '')}</span>
-          <button type="button" class="st-status st-status--${st}" data-act="status" title="${escapeHtml(t('Click to change status'))}">${STATUS[st].icon}${t(STATUS[st].label)}</button>
-          <button type="button" class="st-mark${saved ? ' is-on' : ''}" data-act="mark" aria-pressed="${saved}" aria-label="${escapeHtml(t('Save word'))}">${MARK}</button>
+          <button type="button" class="st-status st-status--${st}" data-act="status" title="${escapeHtml(t('Click to change status'))}"${demoSet ? ' disabled' : ''}>${STATUS[st].icon}${t(STATUS[st].label)}</button>
+          ${demoSet ? '' : `<button type="button" class="st-mark${saved ? ' is-on' : ''}" data-act="mark" aria-pressed="${saved}" aria-label="${escapeHtml(t('Save word'))}">${MARK}</button>`}
         </li>`;
     }).join('');
     counts();
@@ -183,8 +196,12 @@
 
   // TODO: mở chế độ học flashcard / ôn tập khi có
   const learnUrl = (m) => `learn.html?id=${encodeURIComponent(set.id)}&mode=${m}`;
-  $('stStart').addEventListener('click', () => { location.href = learnUrl('learn'); });
+  $('stStart').addEventListener('click', () => {
+    if (demoSet) { toast(CapyPrefs.lang === 'vi' ? 'Dữ liệu mẫu · Chỉ để xem trước.' : 'Sample data · Preview only.'); return; }
+    location.href = learnUrl('learn');
+  });
   $('stReview').addEventListener('click', () => {
+    if (demoSet) { toast(CapyPrefs.lang === 'vi' ? 'Dữ liệu mẫu · Chỉ để xem trước.' : 'Sample data · Preview only.'); return; }
     const any = vocab.some((v) => getWordStatus(set.id, v.w) !== 'new');
     if (!any) { toast(t('Learn some words first, then come back to review 🐾')); return; }
     location.href = learnUrl('review');

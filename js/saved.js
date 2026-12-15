@@ -10,6 +10,17 @@
   const search = document.getElementById('svSearch');
   const sort = document.getElementById('svSort');
   const toast = document.getElementById('toast');
+  let demoUser = null;
+  try { demoUser = JSON.parse(localStorage.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+  const demo = window.CapyProgressDemo && window.CapyProgressDemo.get(demoUser);
+  const demoIds = new Set(demo ? demo.sets.map((s) => s.id) : []);
+  const demoNotice = document.getElementById('savedDemoNotice');
+  if (demoNotice) {
+    demoNotice.hidden = !demo;
+    demoNotice.textContent = CapyPrefs.lang === 'vi'
+      ? 'Dữ liệu mẫu · Các bộ đang học chỉ để xem trước.'
+      : 'Sample data · Sets in progress are a preview.';
+  }
   // 4 nhóm: đang học · đã học · bộ của bạn · bộ đã lưu từ thư viện
   const FILTERS = {
     learning: (it) => it.type === 'set' && it.set.progress > 0 && it.set.progress < 100,
@@ -38,7 +49,7 @@
   function items() {
     const sets = getSets();
     const cats = getCategories();
-    return getSaved().map((it) => {
+    const actual = getSaved().filter((it) => !demoIds.has(it.id)).map((it) => {
       if (it.type === 'set') {
         const s = sets.find((x) => x.id === it.id);
         if (!s) return null;
@@ -47,6 +58,11 @@
       }
       return { ...it, name: it.word, words: 1 };
     }).filter(Boolean);
+    if (!demo) return actual;
+    return [...actual, ...demo.sets.map((s, i) => ({
+      id: s.id, type: 'set', name: s.name, words: s.words, set: s,
+      own: false, catLabel: t('Topics'), savedAt: Date.now() - i * 1000, demo: true,
+    }))];
   }
 
   function render() {
@@ -85,7 +101,7 @@
       const nm = it.type === 'set' ? splitName(it.name) : { tag: '', title: it.name };
       const meta = it.type === 'set' ? setMeta(it.set) : escapeHtml(it.meaning || '');
       const cat = it.type === 'set' ? `<span class="${it.own ? 'sv-own' : 'sv-item__cat'}" data-no-i18n>${escapeHtml(it.catLabel)}</span>` : '';
-      const firstBtn = it.own
+      const firstBtn = it.demo ? '' : it.own
         ? `<button type="button" class="icon-btn" data-act="more" aria-label="Tùy chọn">···</button>`
         : `<button type="button" class="icon-btn is-on" data-act="unsave" aria-label="${escapeHtml(t('Remove from saved'))}" title="${escapeHtml(t('Remove from saved'))}">${BOOKMARK}</button>`;
       return `

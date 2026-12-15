@@ -8,6 +8,17 @@ const BOOKMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
 let cats = getCategories();
 let sets = getSets();
+let demoUser = null;
+try { demoUser = JSON.parse(localStorage.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+const vocabDemo = window.CapyProgressDemo && window.CapyProgressDemo.get(demoUser);
+const demoIds = new Set(vocabDemo ? vocabDemo.sets.map((s) => s.id) : []);
+const demoNotice = document.getElementById('vocabDemoNotice');
+if (demoNotice) {
+  demoNotice.hidden = !vocabDemo;
+  demoNotice.textContent = CapyPrefs.lang === 'vi'
+    ? 'Dữ liệu mẫu · Ba bộ từ và tiến độ học chỉ để xem trước.'
+    : 'Sample data · Three vocabulary sets and their progress are a preview.';
+}
 let activeCat = 'all';
 let query = '';
 let editingId = null;
@@ -131,7 +142,9 @@ catDeleteBtn.addEventListener('click', () => {
 
 // ---------- Sets ----------
 // Thư viện chỉ gồm bộ có sẵn; bộ tự tạo (own) nằm ở trang Đã lưu
-const library = () => sets.filter((s) => !s.own);
+const library = () => vocabDemo
+  ? [...vocabDemo.sets, ...sets.filter((s) => !s.own && !demoIds.has(s.id))]
+  : sets.filter((s) => !s.own);
 
 function inActiveCat(s) {
   if (activeCat === 'all') return true;
@@ -160,8 +173,8 @@ function renderSets() {
         <div class="bar"><div class="bar__fill" data-w="${s.progress}"></div></div>
         <span class="vcard__pct">${s.progress}%</span>
       </div>
-      <button type="button" class="vbook${isSaved(s.id) ? ' is-on' : ''}" data-act="save" aria-pressed="${isSaved(s.id)}" aria-label="${escapeHtml(t('Save'))}" title="${escapeHtml(t('Save'))}">${BOOKMARK}</button>
-      <button type="button" class="more" aria-label="Tùy chọn">···</button>
+      ${demoIds.has(s.id) ? '' : `<button type="button" class="vbook${isSaved(s.id) ? ' is-on' : ''}" data-act="save" aria-pressed="${isSaved(s.id)}" aria-label="${escapeHtml(t('Save'))}" title="${escapeHtml(t('Save'))}">${BOOKMARK}</button>
+      <button type="button" class="more" aria-label="Tùy chọn">···</button>`}
     </li>`;
   }).join('');
 

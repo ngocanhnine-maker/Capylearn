@@ -658,3 +658,5 @@ body { transition: background-color .3s, color .3s; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.demo-note { margin: .6rem 0 1rem; color: var(--brown-soft); font-family: var(--font-hand); font-size: 1rem; }
