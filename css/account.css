@@ -93,6 +93,7 @@
 button.ac-row:hover { background: var(--soft); transform: translateY(-1px); }
 button.ac-row:hover .ac-row__chev { transform: translateX(3px); }
 .ac-row--info { background: var(--green-pale); border-color: transparent; cursor: default; }
+.ac-row[hidden] { display: none; }
 
 .ac-sep { border: none; border-top: 1.5px solid var(--soft-border); margin: 1rem 0 .8rem; }
 
@@ -150,6 +151,8 @@ button.ac-row:hover .ac-row__chev { transform: translateX(3px); }
   font-size: 1.05rem;
 }
 .ac-field input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(150, 162, 117, .22); }
+.ac-field input.is-invalid { border-color: var(--danger); }
+.ac-password-toggle { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--green-dark); font: inherit; text-decoration: underline; cursor: pointer; }
 .ac-modal__error { min-height: 1.2em; margin: -.4rem 0; font-weight: 700; color: var(--danger); }
 .ac-modal__actions { display: flex; justify-content: flex-end; gap: .6rem; }
 .ac-btn {

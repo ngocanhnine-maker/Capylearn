@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Account – CapyLearn</title>
-  <script src="js/prefs.js?v=202612091701"></script>
+  <script src="js/prefs.js?v=20261215password1"></script>
   <script src="js/supabase-config.js?v=202612091701"></script>
   <script src="js/cloud.js?v=202612091701"></script>
   <link rel="icon" href="assets/logo.png" type="image/png">
@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=202612091701">
   <link rel="stylesheet" href="css/dashboard.css?v=202612091701">
-  <link rel="stylesheet" href="css/account.css?v=202612091701">
+  <link rel="stylesheet" href="css/account.css?v=20261215password1">
   <link rel="stylesheet" href="css/notifs.css?v=202612091701">
 </head>
 <body data-page="account">
@@ -77,6 +77,12 @@
           <svg class="ac-row__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
         </button>
 
+        <button type="button" class="ac-row" id="acPasswordBtn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+          <span class="ac-row__label">Change password</span>
+          <svg class="ac-row__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+
         <button type="button" class="ac-row" id="acNotifBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
           <span class="ac-row__label">Notifications</span>
@@ -109,6 +115,28 @@
       <div class="ac-modal__actions">
         <button type="button" class="ac-btn" id="acEditCancel">Cancel</button>
         <button type="submit" class="ac-btn ac-btn--primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Change password ===== -->
+  <dialog class="ac-modal" id="acPasswordModal" aria-labelledby="acPasswordTitle">
+    <form method="dialog" class="ac-modal__box" id="acPasswordForm" novalidate>
+      <h2 class="ac-modal__title" id="acPasswordTitle">Change password</h2>
+      <label class="ac-field">
+        <span>New password</span>
+        <input type="password" id="acNewPassword" autocomplete="new-password" minlength="6" required aria-describedby="acPasswordHint acPasswordError">
+      </label>
+      <p class="ac-modal__sub" id="acPasswordHint">At least 6 characters.</p>
+      <label class="ac-field">
+        <span>Confirm password</span>
+        <input type="password" id="acConfirmPassword" autocomplete="new-password" minlength="6" required aria-describedby="acPasswordError">
+      </label>
+      <button type="button" class="ac-password-toggle" id="acPasswordToggle" aria-pressed="false">Show password</button>
+      <p class="ac-modal__error" id="acPasswordError" role="alert"></p>
+      <div class="ac-modal__actions">
+        <button type="button" class="ac-btn" id="acPasswordCancel">Cancel</button>
+        <button type="submit" class="ac-btn ac-btn--primary" id="acPasswordSave">Save password</button>
       </div>
     </form>
   </dialog>
@@ -151,6 +179,6 @@
   <script src="js/sidebar.js?v=202612091701"></script>
   <script src="js/data.js?v=202612091701"></script>
   <script src="js/notifs.js?v=202612091701"></script>
-  <script src="js/account.js?v=202612091701"></script>
+  <script src="js/account.js?v=20261215password1"></script>
 </body>
 </html>

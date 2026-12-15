@@ -66,6 +66,7 @@
     // khách: nút Đăng nhập thay cho Đăng xuất
     $('acLogoutLabel').textContent = t(guest ? 'Log in' : 'Log out');
     $('acLogout').classList.toggle('is-login', guest);
+    $('acPasswordBtn').hidden = !cloudLocked();
   }
 
   // ---------- Quay lại ----------
@@ -238,6 +239,75 @@
     toast(t('Profile saved ✨'));
   });
   [edModal, avModal].forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.close(); }));
+
+  // ---------- Đổi mật khẩu cho tài khoản đang đăng nhập ----------
+  const passwordModal = $('acPasswordModal');
+  const passwordForm = $('acPasswordForm');
+  const newPassword = $('acNewPassword');
+  const confirmPassword = $('acConfirmPassword');
+  const passwordError = $('acPasswordError');
+  const passwordSave = $('acPasswordSave');
+  const passwordToggle = $('acPasswordToggle');
+
+  function resetPasswordForm() {
+    passwordForm.reset();
+    passwordError.textContent = '';
+    [newPassword, confirmPassword].forEach((input) => {
+      input.type = 'password';
+      input.classList.remove('is-invalid');
+    });
+    passwordToggle.textContent = t('Show password');
+    passwordToggle.setAttribute('aria-pressed', 'false');
+  }
+
+  $('acPasswordBtn').addEventListener('click', () => {
+    resetPasswordForm();
+    passwordModal.showModal();
+    newPassword.focus();
+  });
+  $('acPasswordCancel').addEventListener('click', () => passwordModal.close());
+  passwordModal.addEventListener('close', resetPasswordForm);
+  passwordModal.addEventListener('click', (e) => { if (e.target === passwordModal) passwordModal.close(); });
+  passwordToggle.addEventListener('click', () => {
+    const visible = newPassword.type === 'password';
+    [newPassword, confirmPassword].forEach((input) => { input.type = visible ? 'text' : 'password'; });
+    passwordToggle.textContent = t(visible ? 'Hide password' : 'Show password');
+    passwordToggle.setAttribute('aria-pressed', String(visible));
+  });
+  [newPassword, confirmPassword].forEach((input) => input.addEventListener('input', () => {
+    input.classList.remove('is-invalid');
+    passwordError.textContent = '';
+  }));
+  passwordForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    passwordError.textContent = '';
+    if (newPassword.value.length < 6) {
+      newPassword.classList.add('is-invalid');
+      passwordError.textContent = t('Password must be at least 6 characters.');
+      newPassword.focus();
+      return;
+    }
+    if (confirmPassword.value !== newPassword.value) {
+      confirmPassword.classList.add('is-invalid');
+      passwordError.textContent = t('Passwords don’t match.');
+      confirmPassword.focus();
+      return;
+    }
+    if (!cloudLocked() || !CapyCloud.isSignedIn()) {
+      passwordError.textContent = t('Please log in again to change your password.');
+      return;
+    }
+    passwordSave.disabled = true;
+    try {
+      await CapyCloud.updatePassword(newPassword.value);
+      passwordModal.close();
+      toast(t('Password updated! 🐾'));
+    } catch (err) {
+      passwordError.textContent = CapyCloud.errorText(err);
+    } finally {
+      passwordSave.disabled = false;
+    }
+  });
 
   // ---------- Thông báo ----------
   $('acNotifBtn').classList.add('nt-open');
