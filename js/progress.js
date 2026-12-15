@@ -1,7 +1,7 @@
 /* ==========================================================
    CapyLearn – Progress
    Biểu đồ vẽ bằng SVG thuần, tự vẽ lại khi đổi kích thước cửa sổ.
-   Dữ liệu lấy từ js/data.js (hiện là dữ liệu mẫu).
+   Dữ liệu thật từ js/data.js; chế độ mẫu chỉ thay phần hiển thị.
    ========================================================== */
 (function () {
   const { getSets, getDueReviews, getStudyLog, getWordsOn, calcStreaks } = CapyData;
@@ -9,9 +9,21 @@
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const NS = 'http://www.w3.org/2000/svg';
 
-  const log = getStudyLog();
-  const sets = getSets();
   const today = new Date();
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+  const demo = window.CapyProgressDemo && window.CapyProgressDemo.get(user, today);
+  const realSets = getSets();
+  const sets = demo ? demo.sets : realSets;
+  const log = demo ? Object.fromEntries(Object.entries(demo.log).map(([k, v]) => [k, v.s])) : getStudyLog();
+  const wordsOn = demo ? demo.wordsOn : getWordsOn;
+  const demoNotice = document.getElementById('progressDemoNotice');
+  if (demoNotice) {
+    demoNotice.hidden = !demo;
+    demoNotice.textContent = CapyPrefs.lang === 'vi'
+      ? 'Dữ liệu mẫu · Biểu đồ và lịch ôn minh họa 7 ngày gần nhất. Lịch sử bài kiểm tra bên dưới vẫn là dữ liệu đã lưu.'
+      : 'Sample data · Charts and review schedule illustrate the last 7 days. Test history below still shows saved results.';
+  }
   const dayAgo = (i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
   const fmtDate = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 
@@ -26,11 +38,11 @@
   // ---------- Data ----------
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = dayAgo(6 - i);
-    return { d, label: t(DAYS[d.getDay()]), value: getWordsOn(d) };
+    return { d, label: t(DAYS[d.getDay()]), value: wordsOn(d) };
   });
   const trend = Array.from({ length: 30 }, (_, i) => {
     const d = dayAgo(29 - i);
-    return { d, value: getWordsOn(d) };
+    return { d, value: wordsOn(d) };
   });
 
   // ---------- helpers ----------
@@ -173,7 +185,11 @@
     const dueIds = getDueReviews().map((s) => s.id);
     // chỉ những bộ đã bắt đầu học mới có lịch ôn
     const rest = sets.filter((s) => s.progress > 0 && !dueIds.includes(s.id));
-    const groups = [
+    const groups = demo ? [
+      { key: 'Due today', color: 'var(--rs-due)', n: demo.reviewDays.filter((d) => d <= 0).length },
+      { key: 'In 1–3 days', color: 'var(--rs-soon)', n: demo.reviewDays.filter((d) => d > 0 && d <= 3).length },
+      { key: 'In > 3 days', color: 'var(--rs-later)', n: demo.reviewDays.filter((d) => d > 3).length },
+    ] : [
       { key: 'Due today', color: 'var(--rs-due)', n: dueIds.length },
       { key: 'In 1–3 days', color: 'var(--rs-soon)', n: Math.min(2, rest.length) },
       { key: 'In > 3 days', color: 'var(--rs-later)', n: Math.max(0, rest.length - 2) },
@@ -243,7 +259,7 @@
     let tests = [];
     try { tests = JSON.parse(localStorage.getItem('capylearn_tests')) || []; } catch (e) { /* ignore */ }
     const TYPE_LABEL = { choice: 'Multiple choice', fill: 'Fill in the word', flashcard: 'Flashcard' };
-    const setName = (id) => { const s = sets.find((x) => x.id === id); return s ? s.name : ''; };
+    const setName = (id) => { const s = realSets.find((x) => x.id === id); return s ? s.name : ''; };
 
     // mỗi lần làm bài là một dòng, mới nhất lên đầu
     const runs = [];
