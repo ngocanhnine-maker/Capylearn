@@ -111,13 +111,23 @@ const CapyCloud = (function () {
 
   // ---------- Kéo về + gộp ----------
   // Trả về true nếu dữ liệu trên máy vừa thay đổi
-  async function pull() {
+  async function pull(sess) {
     if (!client || !uid) return false;
     const { data, error } = await client.from('user_data').select('key,value,updated_ms');
     if (error) { console.warn('[CapyCloud] pull', error.message); return false; }
 
     const remote = {};
-    data.forEach((r) => { remote[r.key] = r; });
+    data.forEach((r) => {
+      if (r.key === 'capylearn_user' && r.value) {
+        let profile = null;
+        try { profile = JSON.parse(r.value); } catch (e) { /* ignore invalid profile */ }
+        if (!profile || String(profile.email || '').toLowerCase() !== String(sess.user.email || '').toLowerCase()) {
+          console.warn('[CapyCloud] bỏ qua hồ sơ không thuộc tài khoản đang đăng nhập');
+          return;
+        }
+      }
+      remote[r.key] = r;
+    });
     const meta = readMeta();
     const toPush = [];
     let changed = false;
@@ -175,11 +185,14 @@ const CapyCloud = (function () {
     let u = {};
     try { u = JSON.parse(store.getItem('capylearn_user')) || {}; } catch (e) { /* ignore */ }
     const email = sess.user.email;
-    if (u.email === email && !u.guest) return;
-    const next = Object.assign({ createdAt: Date.parse(sess.user.created_at) || Date.now() }, u, { email, guest: false });
+    if (String(u.email || '').toLowerCase() === String(email || '').toLowerCase() && !u.guest) return false;
+    // Chỉ giữ tên/ảnh khi hồ sơ trên máy thực sự thuộc cùng email.
+    const sameAccount = String(u.email || '').toLowerCase() === String(email || '').toLowerCase();
+    const next = Object.assign({ createdAt: Date.parse(sess.user.created_at) || Date.now() }, sameAccount ? u : {}, { email, guest: false });
     const meta = sess.user.user_metadata || {};
     if (!next.name) next.name = meta.name || email.split('@')[0];
     store.setItem('capylearn_user', JSON.stringify(next));
+    return true;
   }
 
   // Gắn phiên vào máy: đổi tài khoản thì xóa dữ liệu của người trước,
@@ -190,16 +203,24 @@ const CapyCloud = (function () {
     // hồ sơ "khách" không được ghi đè hồ sơ trên máy chủ
     let u = null;
     try { u = JSON.parse(store.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+    if (u && u.email && String(u.email).toLowerCase() !== String(sess.user.email || '').toLowerCase()) {
+      if (prev === sess.user.id) {
+        // Dữ liệu học đã thuộc tài khoản hiện tại; chỉ xóa hồ sơ sai email.
+        del('capylearn_user');
+        const meta = readMeta(); delete meta.capylearn_user; writeMeta(meta);
+      } else clearLocal();
+      u = null;
+    }
     if (u && (u.guest || !u.email)) {
       del('capylearn_user');
       const meta = readMeta(); delete meta.capylearn_user; writeMeta(meta);
     }
     uid = sess.user.id;
     put(UID_KEY, uid);
-    const changed = await pull();
-    applyUser(sess);
+    const changed = await pull(sess);
+    const profileChanged = applyUser(sess);
     await touchProfile();
-    return changed;
+    return changed || profileChanged;
   }
 
   // Cập nhật hồ sơ trên máy chủ, lấy vai trò; tài khoản bị khóa thì đăng xuất
