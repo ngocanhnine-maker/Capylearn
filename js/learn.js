@@ -5,10 +5,17 @@
    Bấm "Đã nhớ" → từ thành "Đã thuộc"; "Cần ôn lại" → "Đang học"
    ========================================================== */
 (function () {
-  const { getSets, getWordStatus, setWordStatus, isSaved, toggleSaved, recordStudy, markReviewedToday } = CapyData;
+  const { getSets, getWordStatus: realWordStatus, setWordStatus, isSaved, toggleSaved, recordStudy, markReviewedToday } = CapyData;
   const $ = (id) => document.getElementById(id);
   const q = new URLSearchParams(location.search);
-  const set = getSets().find((s) => s.id === q.get('id'));
+  let demoUser = null;
+  try { demoUser = JSON.parse(localStorage.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+  const demo = window.CapyProgressDemo && window.CapyProgressDemo.get(demoUser);
+  const demoSet = demo && demo.sets.find((s) => s.id === q.get('id'));
+  const set = demoSet || getSets().find((s) => s.id === q.get('id'));
+  const getWordStatus = (setId, word) => demoSet
+    ? ((demo.status[setId] || {})[String(word).trim().toLowerCase()] || 'new')
+    : realWordStatus(setId, word);
   const mode = q.get('mode') === 'review' ? 'review' : 'learn';
   const MAX = 20;
   const setUrl = set ? `set.html?id=${encodeURIComponent(set.id)}` : 'vocab-sets.html';
@@ -16,6 +23,13 @@
   $('lnClose').href = setUrl;
   $('lnBack').href = setUrl;
   $('lnBackSet').href = setUrl;
+  if (demoSet) {
+    $('lnDemoNotice').hidden = false;
+    $('lnDemoNotice').textContent = CapyPrefs.lang === 'vi'
+      ? 'Bài ôn mẫu · Bạn có thể làm hết bài; kết quả không lưu vào tài khoản.'
+      : 'Sample review · Complete the cards; results are not saved to your account.';
+    $('lnMark').style.display = 'none';
+  }
   $('lnBack').addEventListener('click', (e) => {
     const fromSite = document.referrer && new URL(document.referrer).origin === location.origin;
     if (fromSite && history.length > 1) { e.preventDefault(); history.back(); }
@@ -45,8 +59,16 @@
     const st = (v) => getWordStatus(set.id, v.w);
     let list;
     if (mode === 'review') {
-      list = vocab.filter((v) => st(v) === 'learning');
-      if (!list.length) list = vocab.filter((v) => st(v) === 'mastered');
+      if (demoSet) {
+        const due = demo.reviewSchedule.find((s) => s.id === set.id);
+        list = [
+          ...vocab.filter((v) => st(v) === 'learning'),
+          ...vocab.filter((v) => st(v) === 'mastered'),
+        ].slice(0, due ? due.due : MAX);
+      } else {
+        list = vocab.filter((v) => st(v) === 'learning');
+        if (!list.length) list = vocab.filter((v) => st(v) === 'mastered');
+      }
     } else {
       list = vocab.filter((v) => st(v) !== 'mastered');
     }
@@ -74,7 +96,7 @@
     $('lnPrev').disabled = pos === 0;
     $('lnNext').disabled = pos === cards.length - 1;
 
-    const saved = isSaved(cardId(v.w), 'card');
+    const saved = !demoSet && isSaved(cardId(v.w), 'card');
     $('lnMark').classList.toggle('is-on', saved);
     $('lnMark').setAttribute('aria-pressed', saved);
 
@@ -103,7 +125,7 @@
   function answer(kind) {
     const v = cards[pos];
     answers[pos] = kind;
-    setWordStatus(set.id, v.w, kind === 'ok' ? 'mastered' : 'learning');
+    if (!demoSet) setWordStatus(set.id, v.w, kind === 'ok' ? 'mastered' : 'learning');
     const btn = kind === 'ok' ? $('lnOk') : $('lnAgain');
     btn.classList.remove('is-bump'); void btn.offsetWidth; btn.classList.add('is-bump');
 
@@ -119,8 +141,10 @@
   function finish() {
     const ok = answers.filter((a) => a === 'ok').length;
     const again = cards.length - ok;
-    recordStudy(cards.length);
-    if (mode === 'review') markReviewedToday();
+    if (!demoSet) {
+      recordStudy(cards.length);
+      if (mode === 'review') markReviewedToday();
+    }
 
     $('lnStudy').hidden = true;
     $('lnFinish').hidden = false;
@@ -149,6 +173,17 @@
       retry.onclick = () => start(pick());
     }
     retry.focus();
+    const queue = (q.get('queue') || '').split(',').filter(Boolean);
+    if (queue.length) {
+      const next = queue.shift();
+      const url = new URL('learn.html', location.href);
+      url.searchParams.set('id', next);
+      url.searchParams.set('mode', 'review');
+      if (queue.length) url.searchParams.set('queue', queue.join(','));
+      else url.searchParams.delete('queue');
+      $('lnBackSet').href = url.href;
+      $('lnBackSet').textContent = CapyPrefs.lang === 'vi' ? 'Bộ ôn tiếp theo' : 'Next review set';
+    }
   }
 
   function start(list) {
@@ -177,6 +212,7 @@
   $('lnCard').addEventListener('click', (e) => { if (!e.target.closest('.ln-tool')) flip(); });
   $('lnSpeak').addEventListener('click', speak);
   $('lnMark').addEventListener('click', () => {
+    if (demoSet) return;
     const v = cards[pos];
     const on = toggleSaved(cardId(v.w), 'card', { word: v.w, meaning: v.m, setId: set.id });
     $('lnMark').classList.toggle('is-on', on);

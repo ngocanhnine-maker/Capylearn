@@ -28,8 +28,8 @@
     const note = document.getElementById('reviewDemoNote');
     note.hidden = false;
     note.textContent = vi
-      ? 'Dữ liệu mẫu · Lịch ôn bên dưới chỉ để xem trước, chưa lưu kết quả học.'
-      : 'Sample data · This review schedule is a preview and does not save study results.';
+      ? 'Dữ liệu mẫu · Bấm Bắt đầu ôn để học flashcard; kết quả mẫu không lưu vào tài khoản.'
+      : 'Sample data · Start Review opens flashcards; sample results are not saved to your account.';
     const upcoming = document.getElementById('reviewDemoUpcoming');
     const next = demo.reviewSchedule.filter((s) => s.inDays > 0);
     upcoming.hidden = false;
@@ -74,17 +74,20 @@
 
   startBtn.addEventListener('click', () => {
     const ids = [...dueList.querySelectorAll('input:checked')].map((i) => i.value);
-    const words = due.filter((s) => ids.includes(s.id)).reduce((sum, s) => sum + s.due, 0);
-    if (demo) {
-      showToast(CapyPrefs.lang === 'vi'
-        ? `Lịch ôn mẫu: ${words} từ · Chưa lưu kết quả học`
-        : `Sample review: ${words} words · No results saved`);
+    const selected = due.filter((s) => ids.includes(s.id));
+    if (!selected.length) return;
+    const first = selected[0];
+    const set = demo ? demo.sets.find((s) => s.id === first.id) : getSets().find((s) => s.id === first.id);
+    if (!set || !Array.isArray(set.vocab) || !set.vocab.length) {
+      showToast(t('Word list coming soon'));
       return;
     }
-    CapyData.markReviewedToday();
-    if (window.CapySidebar) CapySidebar.refresh();
-    // TODO: chuyển sang trang ôn tập flashcard khi có
-    showToast(t('Reviewing {n} words… (review mode coming soon 🐾)', { n: words }));
+    const next = selected.slice(1).map((s) => s.id);
+    const url = new URL('learn.html', location.href);
+    url.searchParams.set('id', first.id);
+    url.searchParams.set('mode', 'review');
+    if (next.length) url.searchParams.set('queue', next.join(','));
+    location.href = url.href;
   });
 
   // ---------- Info popover ----------

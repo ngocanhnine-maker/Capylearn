@@ -196,12 +196,8 @@
 
   // TODO: mở chế độ học flashcard / ôn tập khi có
   const learnUrl = (m) => `learn.html?id=${encodeURIComponent(set.id)}&mode=${m}`;
-  $('stStart').addEventListener('click', () => {
-    if (demoSet) { toast(CapyPrefs.lang === 'vi' ? 'Dữ liệu mẫu · Chỉ để xem trước.' : 'Sample data · Preview only.'); return; }
-    location.href = learnUrl('learn');
-  });
+  $('stStart').addEventListener('click', () => { location.href = learnUrl('learn'); });
   $('stReview').addEventListener('click', () => {
-    if (demoSet) { toast(CapyPrefs.lang === 'vi' ? 'Dữ liệu mẫu · Chỉ để xem trước.' : 'Sample data · Preview only.'); return; }
     const any = vocab.some((v) => getWordStatus(set.id, v.w) !== 'new');
     if (!any) { toast(t('Learn some words first, then come back to review 🐾')); return; }
     location.href = learnUrl('review');
