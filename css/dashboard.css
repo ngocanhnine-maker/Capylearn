@@ -140,6 +140,7 @@
   letter-spacing: .5px;
 }
 .hello__heart { width: 34px; animation: beat 1.8s ease-in-out infinite; }
+.dashboard-demo-note { margin-top: .6rem; color: var(--brown-soft); font-family: var(--font-hand); font-size: 1rem; }
 
 @keyframes beat {
   0%, 100% { transform: scale(1); }
@@ -328,6 +329,8 @@
   cursor: pointer;
 }
 .set:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 8px 18px rgba(90, 50, 33, .08); }
+.set.is-preview { cursor: default; }
+.set.is-preview:hover { transform: none; border-color: var(--soft-border); box-shadow: none; }
 
 .set__icon { width: 64px; height: auto; }
 .set__name {

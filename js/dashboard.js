@@ -1,7 +1,6 @@
 /* ==========================================================
    CapyLearn – Dashboard
-   Dữ liệu hiện là dữ liệu mẫu (chưa có máy chủ).
-   Khi có backend, chỉ cần thay STUDY_LOG và VOCAB_SETS.
+   Dữ liệu thật từ CapyData; hai tài khoản demo dùng dữ liệu chỉ để hiển thị.
    ========================================================== */
 
 // ---------- Lời chào theo giờ ----------
@@ -11,7 +10,17 @@
   document.getElementById('greeting').textContent = t(text);
 })();
 
-// ---------- Dữ liệu mẫu ----------
+// ---------- Dữ liệu ----------
+let demoUser = null;
+try { demoUser = JSON.parse(localStorage.getItem('capylearn_user')); } catch (e) { /* ignore */ }
+const dashboardDemo = window.CapyProgressDemo && window.CapyProgressDemo.get(demoUser);
+const demoNotice = document.getElementById('dashboardDemoNotice');
+if (demoNotice) {
+  demoNotice.hidden = !dashboardDemo;
+  demoNotice.textContent = CapyPrefs.lang === 'vi'
+    ? 'Dữ liệu mẫu · Chuỗi ngày học, lịch và tiến độ bộ từ chỉ để xem trước.'
+    : 'Sample data · Study streak, calendar and vocabulary progress are a preview.';
+}
 // Tiến độ từ vựng: chỉ các bộ từ đã lưu (mới lưu trước), tối đa 5 bộ
 const ALL_SETS = CapyData.getSets();
 const SAVED_SETS = CapyData.getSaved()
@@ -19,10 +28,12 @@ const SAVED_SETS = CapyData.getSaved()
   .map((x) => ALL_SETS.find((s) => s.id === x.id))
   .filter(Boolean);
 const MAX_SHOWN = 5;
-const VOCAB_SETS = SAVED_SETS.slice(0, MAX_SHOWN);
+const VOCAB_SETS = dashboardDemo ? dashboardDemo.sets : SAVED_SETS.slice(0, MAX_SHOWN);
 
 // Số buổi học mỗi ngày (dùng chung, xem js/data.js)
-const STUDY_LOG = CapyData.getStudyLog();
+const STUDY_LOG = dashboardDemo
+  ? Object.fromEntries(Object.entries(dashboardDemo.log).map(([day, value]) => [day, value.s]))
+  : CapyData.getStudyLog();
 const key = CapyData.dateKey;
 const calcStreaks = CapyData.calcStreaks;
 
@@ -85,8 +96,9 @@ renderMonth();
 const list = document.getElementById('setList');
 list.innerHTML = VOCAB_SETS.map((s) => {
   const nm = CapyData.splitName(s.name);
+  const canOpen = !dashboardDemo || ALL_SETS.some((real) => real.id === s.id);
   return `
-  <li class="set" onclick="location.href='set.html?id=${encodeURIComponent(s.id)}'">
+  <li class="set${canOpen ? '' : ' is-preview'}"${canOpen ? ` onclick="location.href='set.html?id=${encodeURIComponent(s.id)}'"` : ''}>
     <img src="${s.icon}" alt="" class="set__icon">
     <div>
       ${nm.tag ? `<span class="set__tag" data-no-i18n>${CapyData.escapeHtml(nm.tag)}</span>` : ''}
@@ -98,7 +110,7 @@ list.innerHTML = VOCAB_SETS.map((s) => {
   </li>`;
 }).join('');
 
-if (!SAVED_SETS.length) {
+if (!dashboardDemo && !SAVED_SETS.length) {
   // chưa lưu bộ nào
   list.innerHTML = `
     <li class="sets-empty">
@@ -106,7 +118,7 @@ if (!SAVED_SETS.length) {
       <p class="sets-empty__text">${t('Save a vocabulary set to track its progress here.')}</p>
       <a href="vocab-sets.html" class="sets-empty__btn">${t('Browse vocabulary sets')}</a>
     </li>`;
-} else if (SAVED_SETS.length > MAX_SHOWN) {
+} else if (!dashboardDemo && SAVED_SETS.length > MAX_SHOWN) {
   list.insertAdjacentHTML('beforeend', `
     <li><a href="saved.html" class="sets-more">${t('See all {n} saved sets', { n: SAVED_SETS.length })} →</a></li>`);
 }
